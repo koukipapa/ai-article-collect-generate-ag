@@ -1,0 +1,14 @@
+---
+description: 監査 PASS なしの完成・公開宣言を禁止
+alwaysApply: true
+---
+
+# 監査ゲート
+
+次をすべて満たすまで「記事完成」「公開可能」と報告しない:
+
+1. `audits/YYYY-MM-DD-report.md` が存在し、**Verdict: PASS**
+2. その日の `data/raw/YYYY-MM-DD/sources-trusted.json` が存在
+3. readable 稿の [Sx] がソース一覧と対応
+
+疑わしいときは `auditor` を再度起動する。執筆係に自己監査させない。

@@ -1,0 +1,12 @@
+---
+description: 草案・読みやすい稿への引用IDと捏造禁止
+globs: drafts/**/*.md
+alwaysApply: false
+---
+
+# 記事ドラフト規律
+
+- 事実・数値・リリース・機能名には **[Sx]**（sources-trusted の id）を付ける
+- [Sx] のない断定文を書かない
+- `plain-language-editor` は **事実を追加しない**（言い換えのみ）
+- 監査前に「公開用」「投稿した」と言わない

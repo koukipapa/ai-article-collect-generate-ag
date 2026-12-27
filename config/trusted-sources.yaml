@@ -1,0 +1,27 @@
+# 信頼ソースの許可リスト（監査・収集の正本）
+# 更新時は auditor と collector の description を見直す
+version: 1
+updated: 2026-12-27
+
+tiers:
+  primary:
+    description: 一次情報・公式ドキュメント・公式ブログ
+    domains:
+      - cursor.com
+      - docs.grok.com
+      - github.blog
+      - openai.com
+      - anthropic.com
+  secondary:
+    description: 実績ある技術メディア（動向の文脈付け用・単独では断定しない）
+    domains:
+      - infoq.com
+      - arstechnica.com
+  excluded:
+    description: 収集しない／記事に単独根拠にしない
+    patterns:
+      - "*-spam-*"
+      - unknown-domains-without-human-approval
+
+rss_and_endpoints: []
+# 例: - url: https://... feed: rss id: official-cursor-changelog

@@ -1,0 +1,18 @@
+---
+description: 日次技術動向パイプラインの順序と監査前公開禁止を強制
+alwaysApply: true
+---
+
+# 日次パイプライン（省略禁止）
+
+技術動向記事・収集バッチに関わる作業は、この順序を守る。並列で執筆と監査を行わない。
+
+1. `news-collector` → `data/raw/YYYY-MM-DD/`
+2. `source-trust-rater` → `sources-trusted.json`
+3. `trend-article-writer` → `*-draft.md`
+4. `plain-language-editor` → `*-readable.md`
+5. `auditor` → `audits/*-report.md` が **PASS**
+
+`auditor` が FAIL のとき、3〜5 を最大 **2反復**。それでも FAIL なら公開・完成報告せず、ユーザーに HAL 一覧を渡す。
+
+メタ係（`rules-author` / `skills-curator`）は同一ターンのパイプラインに混ぜない。
