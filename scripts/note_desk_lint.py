@@ -51,6 +51,16 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
         re.compile(r"[A-Za-z]{3}, \d{1,2} [A-Za-z]{3} \d{4} \d{2}:\d{2}:\d{2} GMT"),
         "ソース一覧の公開日が GMT 表記のまま — note_desk_polish.py を実行",
     ),
+    (
+        "DESK-08",
+        re.compile(r"同一 JSON"),
+        "パイプライン内部語「同一 JSON」— note_desk_polish.py を実行",
+    ),
+    (
+        "DESK-09",
+        re.compile(r"\[Sx\]"),
+        "内部表記 [Sx] が残っています — note_desk_polish.py を実行",
+    ),
 ]
 
 

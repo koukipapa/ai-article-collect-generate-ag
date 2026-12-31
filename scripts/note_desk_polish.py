@@ -11,6 +11,7 @@ import json
 import re
 import sys
 from collections import Counter
+from typing import Iterable
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
@@ -196,15 +197,37 @@ def _body_before_sources(text: str) -> str:
     return text[: head.start()] if head else text
 
 
+def _section_span(body: str, url_pos: int) -> str:
+    sec_start = body.rfind("\n## ", 0, url_pos)
+    sec_start = sec_start + 1 if sec_start >= 0 else 0
+    sec_end = body.find("\n## ", url_pos + 1)
+    if sec_end < 0:
+        sec_end = len(body)
+    return body[sec_start:sec_end]
+
+
+def detect_url_citation_nums(body: str, urls: Iterable[str]) -> dict[str, str]:
+    """各 URL が属する ## 節内の [n] 多数決（他節のクロスリンクを拾わない）。"""
+    out: dict[str, str] = {}
+    for url in urls:
+        pos = body.find(url)
+        if pos < 0:
+            continue
+        section = _section_span(body, pos)
+        votes = re.findall(r"\[(\d+)\]", section)
+        if votes:
+            out[url] = Counter(votes).most_common(1)[0][0]
+    return out
+
+
 def reader_renumber_plan(
     text: str, url_map: dict[str, str], *, cite_order: CiteOrder
-) -> dict[str, str]:
-    """現在の読者向け番号 → 並べ替え後の番号（1..n）。"""
+) -> tuple[dict[str, str], list[str]]:
+    """(読者番号の置換マップ, 並べ替え後 URL 順）。url_map の値ではなく本文実測を old に使う。"""
     if cite_order == "keep" or not url_map:
-        return {}
-    old_nums = set(url_map.values())
-    if len(old_nums) < 2:
-        return {}
+        return {}, []
+    if len(url_map) < 2:
+        return {}, []
 
     ordered_urls: list[str] = []
     if cite_order == "appearance":
@@ -219,24 +242,28 @@ def reader_renumber_plan(
         head = SOURCES_HEAD.search(text)
         section = text[head.start() :] if head else ""
         by_url = {r["url"]: simplify_gmt_date(r["pub"]) for r in parse_sources_section(section)}
-        ranked = sorted(
-            url_map.keys(),
-            key=lambda u: (by_url.get(u, "9999-99-99"), u),
-        )
-        ordered_urls = ranked
+        ordered_urls = sorted(url_map.keys(), key=lambda u: (by_url.get(u, "9999-99-99"), u))
     else:
-        return {}
+        return {}, []
 
+    body = _body_before_sources(text)
+    detected = detect_url_citation_nums(body, ordered_urls)
     old_to_new: dict[str, str] = {}
+    new_by_old: dict[str, str] = {}
     for i, url in enumerate(ordered_urls):
-        old = url_map.get(url)
-        if old:
-            old_to_new[old] = str(i + 1)
-    if all(old_to_new.get(k, k) == k for k in old_nums):
-        return {}
-    for old in old_nums:
+        new_num = str(i + 1)
+        old = detected.get(url) or url_map.get(url)
+        if not old or old == new_num:
+            continue
+        if old in new_by_old and new_by_old[old] != new_num:
+            return {}, ordered_urls
+        new_by_old[old] = new_num
+        old_to_new[old] = new_num
+    if not old_to_new:
+        return {}, ordered_urls
+    for old in set(detected.values()) | set(url_map.values()):
         old_to_new.setdefault(old, old)
-    return old_to_new
+    return old_to_new, ordered_urls
 
 
 def apply_reader_remap(text: str, old_to_new: dict[str, str]) -> str:
@@ -408,6 +435,8 @@ def strip_guardrail_phrases(text: str) -> str:
         (re.compile(r"[^。\n]{0,40}とは書きません[。.]?\s*"), ""),
         (re.compile(r"[^。\n]{0,40}とは書かない[。.]?\s*"), ""),
         (re.compile(r"本フローでは「投稿可能」とは言いません[。.]?\s*"), ""),
+        (re.compile(r"同一 JSON に含まれる別の"), "同一時期に公開された別の"),
+        (re.compile(r"\[Sx\]"), "ソース一覧の番号"),
         (
             re.compile(
                 r"「\d{4}-\d{2}-\d{2} に発表された」とは書きません[。.]?\s*"
@@ -509,11 +538,13 @@ def polish_draft(
     if len(url_map) < 2:
         url_map = mapping_from_url_citations(body)
     steps["url_citation_map"] = dict(url_map)
-    renum = reader_renumber_plan(body, url_map, cite_order=cite_order)
+    renum, ordered_urls = reader_renumber_plan(body, url_map, cite_order=cite_order)
     if renum:
         steps["reader_renumber"] = renum
         body = apply_reader_remap(body, renum)
-        url_map = {u: renum.get(n, n) for u, n in url_map.items()}
+    if ordered_urls:
+        url_map = {url: str(i + 1) for i, url in enumerate(ordered_urls)}
+        steps["url_citation_map"] = dict(url_map)
     body = normalize_sources_table(body, mapping, url_map)
     body = rebuild_theme_table(body, date, url_map)
     body = fix_source_span_line(body)
