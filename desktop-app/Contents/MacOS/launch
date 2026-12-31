@@ -53,6 +53,31 @@ server_alive() {
   return 1
 }
 
+expected_ui_version() {
+  grep -E '^UI_VERSION[[:space:]]*=' "$PROJECT_ROOT/prototype/serve.py" 2>/dev/null \
+    | sed -E 's/.*= *([0-9]+).*/\1/' || echo "0"
+}
+
+server_ui_version() {
+  local port="$1"
+  /usr/bin/curl -sf "http://127.0.0.1:${port}/api/meta" 2>/dev/null \
+    | "$PY" -c "import sys,json; print(json.load(sys.stdin).get('ui_version',0))" 2>/dev/null || echo "0"
+}
+
+stop_stale_server() {
+  local py="$1"
+  if [[ ! -f "$RUNTIME_JSON" ]]; then
+    return
+  fi
+  local pid
+  pid="$("$py" -c "import json, pathlib; d=json.loads(pathlib.Path('${RUNTIME_JSON}').read_text()); print(d.get('pid',''))" 2>/dev/null || true)"
+  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+    kill "$pid" 2>/dev/null || true
+    sleep 0.4
+  fi
+  rm -f "$RUNTIME_JSON"
+}
+
 PY="$(pick_python)"
 if [[ -z "$PY" ]]; then
   /usr/bin/osascript -e 'display alert "AI記事収集生成AG" message "Python3 が見つかりません。install-desktop-app.sh を実行してください。" as critical'
@@ -62,9 +87,16 @@ fi
 log "launch start PY=$PY PROJECT=$PROJECT_ROOT"
 
 if existing_port="$(server_alive "$PY")"; then
-  log "reuse server port=$existing_port"
-  open_browser "$existing_port"
-  exit 0
+  want_ver="$(expected_ui_version)"
+  got_ver="$(server_ui_version "$existing_port")"
+  if [[ -n "$want_ver" && "$got_ver" -lt "$want_ver" ]]; then
+    log "stale server ui=$got_ver want=$want_ver — restarting"
+    stop_stale_server "$PY"
+  else
+    log "reuse server port=$existing_port ui=$got_ver"
+    open_browser "$existing_port"
+    exit 0
+  fi
 fi
 
 if [[ -f "$PROJECT_ROOT/.env" ]]; then

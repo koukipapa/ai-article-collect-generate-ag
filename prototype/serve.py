@@ -97,7 +97,7 @@ NOTE_STEPS = [
     },
 ]
 
-UI_VERSION = 48
+UI_VERSION = 49
 
 try:
     from pipeline_job import read_job as _read_job
@@ -642,7 +642,24 @@ def _start_pipeline_background(
     subprocess.run(cmd, cwd=ROOT)
 
 
+def _x_post_payload(date_str: str) -> dict:
+    if not _generate_x_post:
+        return {"ok": False, "error": "note_x_post module missing"}
+    if not _note_draft_path(date_str, "free").is_file():
+        return {"ok": False, "date": date_str, "error": "note-free-draft がありません"}
+    try:
+        result = _generate_x_post(date_str, write_file=True)
+    except Exception as exc:  # noqa: BLE001
+        return {"ok": False, "error": f"note_x_post: {exc}"}
+    return result
+
+
 class Handler(BaseHTTPRequestHandler):
+    def _x_post_json(self, date_str: str) -> None:
+        result = _x_post_payload(date_str)
+        code = 200 if result.get("ok") else 404
+        return self._send_json(code, result)
+
     def log_message(self, format: str, *args) -> None:
         if args and str(args[0]).startswith("POST /api/collect"):
             print(f"[collect] {args[0]} {args[1]}")
@@ -718,6 +735,8 @@ class Handler(BaseHTTPRequestHandler):
             qs = parse_qs(parsed.query)
             date_str = (qs.get("date") or [default_date()])[0]
             kind = (qs.get("kind") or ["free"])[0]
+            if kind == "xpost":
+                return self._x_post_json(date_str)
             if kind not in ("free", "paid"):
                 return self._send_json(400, {"ok": False, "error": "kind must be free or paid"})
             p = _note_draft_path(date_str, kind)
@@ -736,20 +755,9 @@ class Handler(BaseHTTPRequestHandler):
                 },
             )
         if parsed.path == "/api/note/x-post":
-            if not _generate_x_post:
-                return self._send_json(500, {"ok": False, "error": "note_x_post module missing"})
             qs = parse_qs(parsed.query)
             date_str = (qs.get("date") or [default_date()])[0]
-            draft_ok = _note_draft_path(date_str, "free").is_file()
-            if not draft_ok:
-                return self._send_json(
-                    404,
-                    {"ok": False, "date": date_str, "error": "note-free-draft がありません"},
-                )
-            result = _generate_x_post(date_str, write_file=True)
-            if not result.get("ok"):
-                return self._send_json(404, result)
-            return self._send_json(200, result)
+            return self._x_post_json(date_str)
         if parsed.path == "/api/note/plan":
             qs = parse_qs(parsed.query)
             date_str = (qs.get("date") or [default_date()])[0]

@@ -806,17 +806,40 @@ async function copyNoteManuscript(kind = "free") {
   logEl.classList.remove("error");
 }
 
+async function parseJsonResponse(res) {
+  const text = await res.text();
+  try {
+    return JSON.parse(text);
+  } catch {
+    const stale =
+      text.trimStart().startsWith("<!") || text.includes("<!DOCTYPE");
+    if (stale) {
+      throw new Error(
+        "APIが古いサーバーを指しています。Dockの AI記事収集生成AG を終了し、デスクトップのアプリをもう一度開いてください（サーバーが更新されます）。"
+      );
+    }
+    throw new Error("サーバー応答が JSON ではありません");
+  }
+}
+
+async function fetchXPostPayload(dateStr) {
+  const q = `date=${encodeURIComponent(dateStr)}`;
+  let res = await fetch(`/api/note/x-post?${q}`);
+  let data = await parseJsonResponse(res);
+  if (res.ok && data.ok) return data;
+  res = await fetch(`/api/note/draft?${q}&kind=xpost`);
+  data = await parseJsonResponse(res);
+  if (!res.ok || !data.ok) {
+    throw new Error(data.error || "X 投稿文を作れませんでした");
+  }
+  return data;
+}
+
 async function copyXPostAndOpen() {
   if (!dateInput.value) return;
   showNoteActionToast("X 投稿文を生成しています…");
   try {
-    const res = await fetch(
-      `/api/note/x-post?date=${encodeURIComponent(dateInput.value)}`
-    );
-    const data = await res.json();
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || "X 投稿文を作れませんでした");
-    }
+    const data = await fetchXPostPayload(dateInput.value);
     await copyNotePromptText(data.content || "");
     const intent = data.intent_url;
     if (intent) {
