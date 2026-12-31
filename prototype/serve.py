@@ -97,7 +97,7 @@ NOTE_STEPS = [
     },
 ]
 
-UI_VERSION = 47
+UI_VERSION = 48
 
 try:
     from pipeline_job import read_job as _read_job
@@ -122,6 +122,13 @@ try:
 except ImportError:
     _build_note_gate = None
     _enrich_note_steps = None
+
+try:
+    from note_x_post import generate as _generate_x_post
+    from note_x_post import x_post_path as _x_post_path
+except ImportError:
+    _generate_x_post = None
+    _x_post_path = None
 
 try:
     from ui_session import read_session as _read_ui_session
@@ -378,9 +385,20 @@ def pipeline_status(date_str: str) -> dict:
     else:
         paid_status = "none"
         paid_label = "有料企画なし"
+    x_post_meta: dict = {"exists": False, "path": None, "chars": 0}
+    if _x_post_path:
+        xp = _x_post_path(date_str)
+        if xp.is_file():
+            txt = xp.read_text(encoding="utf-8", errors="replace")
+            x_post_meta = {
+                "exists": True,
+                "path": str(xp.relative_to(ROOT)),
+                "chars": len(txt),
+            }
     note_manuscript = {
         "free": free_ms,
         "paid": paid_ms,
+        "x_post": x_post_meta,
         "path": draft_rel,
         "absolute": str(draft_path.resolve()),
         "exists": draft_path.is_file(),
@@ -717,6 +735,21 @@ class Handler(BaseHTTPRequestHandler):
                     "chars": len(text),
                 },
             )
+        if parsed.path == "/api/note/x-post":
+            if not _generate_x_post:
+                return self._send_json(500, {"ok": False, "error": "note_x_post module missing"})
+            qs = parse_qs(parsed.query)
+            date_str = (qs.get("date") or [default_date()])[0]
+            draft_ok = _note_draft_path(date_str, "free").is_file()
+            if not draft_ok:
+                return self._send_json(
+                    404,
+                    {"ok": False, "date": date_str, "error": "note-free-draft がありません"},
+                )
+            result = _generate_x_post(date_str, write_file=True)
+            if not result.get("ok"):
+                return self._send_json(404, result)
+            return self._send_json(200, result)
         if parsed.path == "/api/note/plan":
             qs = parse_qs(parsed.query)
             date_str = (qs.get("date") or [default_date()])[0]

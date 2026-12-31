@@ -39,7 +39,8 @@
 
 1. `note_desk_polish.py` — `[S11]`→`[1]`〜（テーマ表×readable）、末尾ソース表の番号一致、**デフォルトで本文 URL 初出順に `[n]` を再掲番**（`--cite-order pubdate|keep` 可）、ガードレール除去・語尾整形、テーマ表・`[1]–[8]` 範囲の同期
 2. `note_desk_lint.py` — 残存 `[Sx]`・「とは書きません」・内部語を **FAIL**
-3. `note_fact_phrase_lint.py` — 制作メタ・正本行など
+3. `note_fact_phrase_lint.py` — 制作メタ・正本行など  
+4. `note_x_post.py` — X 投稿文 `drafts/{date}-x-post.txt`（誘導: `config/note-promo.yaml` のプロフィール URL）。UI の **X用コピー → 投稿** でクリップボード＋ `x.com/intent/tweet`
 
 | 指摘（評価） | 対策 |
 |--------------|------|

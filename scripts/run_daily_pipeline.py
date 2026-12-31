@@ -213,9 +213,14 @@ def main() -> None:
         if not ok:
             run_note_cursor(True)
 
-        for script in ("note_desk_polish.py", "note_desk_lint.py", "note_fact_phrase_lint.py"):
+        for script in (
+            "note_desk_polish.py",
+            "note_desk_lint.py",
+            "note_fact_phrase_lint.py",
+            "note_x_post.py",
+        ):
             code = step(script, date, job)
-            if code != 0:
+            if code != 0 and script != "note_x_post.py":
                 job["state"] = "failed"
                 job["error"] = f"{script} exit {code}（デスク仕上げ後に ⑭ 差し戻し可）"
                 write_job(job)

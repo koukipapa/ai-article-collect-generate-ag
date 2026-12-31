@@ -209,12 +209,14 @@
           <p id="note-action-toast" class="note-action-toast hidden" role="status"></p>
           <ul class="note-button-legend" id="note-button-legend">
             <li><strong>全文コピー</strong> — note 投稿用（これだけで十分なことが多い）</li>
+            <li><strong>X用コピー → 投稿</strong> — 投稿文をコピーし X の投稿画面を開く（誘導先: <a href="https://note.com/echo_tonari2026" target="_blank" rel="noopener">note プロフィール</a>）</li>
             <li><strong>Finder で表示</strong> — ファイルの場所（反応は緑の1行メッセージ）</li>
             <li><strong>TextEdit で開く</strong> — macOS のメモ帳相当で md を表示</li>
             <li><strong>アプリ内プレビュー</strong> — このページ内で読むだけ</li>
           </ul>
           <div class="note-manuscript-actions">
             <button type="button" id="note-copy-manuscript" class="note-open-primary">全文コピー（note に貼る）</button>
+            <button type="button" id="note-copy-x-post" class="note-x-post-btn" title="投稿文をコピーして X を開く">X用コピー → 投稿</button>
             <button type="button" id="note-open-reveal" class="secondary">Finder で表示</button>
             <button type="button" id="note-open-default" class="secondary">TextEdit で開く</button>
             <button type="button" id="note-toggle-preview" class="secondary">アプリ内プレビュー</button>
@@ -453,6 +455,6 @@
       </section>
       <div class="log" id="log">収集ログはここに表示されます。</div>
     </main>
-    <script src="/app.js?v=47"></script>
+    <script src="/app.js?v=48"></script>
   </body>
 </html>

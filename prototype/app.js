@@ -99,6 +99,7 @@ const noteOpenPrimaryBtn = document.getElementById("note-open-primary");
 const noteOpenRevealBtn = document.getElementById("note-open-reveal");
 const noteOpenDefaultBtn = document.getElementById("note-open-default");
 const noteCopyManuscriptBtn = document.getElementById("note-copy-manuscript");
+const noteCopyXPostBtn = document.getElementById("note-copy-x-post");
 const noteTogglePreviewBtn = document.getElementById("note-toggle-preview");
 const notePaidManuscriptPanel = document.getElementById("note-paid-manuscript-panel");
 const notePaidManuscriptPath = document.getElementById("note-paid-manuscript-path");
@@ -722,6 +723,7 @@ function renderNoteManuscript(m) {
   if (noteManuscriptHub) noteManuscriptHub.hidden = !any;
   if (noteOpenToolbarFreeBtn) noteOpenToolbarFreeBtn.classList.toggle("hidden", !free?.exists);
   if (noteOpenToolbarPaidBtn) noteOpenToolbarPaidBtn.classList.toggle("hidden", !paid?.exists);
+  if (noteCopyXPostBtn) noteCopyXPostBtn.classList.toggle("hidden", !free?.exists);
 
   setMsBadge(
     noteMsSummaryFree,
@@ -802,6 +804,34 @@ async function copyNoteManuscript(kind = "free") {
   showNoteActionToast(msg);
   logEl.textContent = msg;
   logEl.classList.remove("error");
+}
+
+async function copyXPostAndOpen() {
+  if (!dateInput.value) return;
+  showNoteActionToast("X 投稿文を生成しています…");
+  try {
+    const res = await fetch(
+      `/api/note/x-post?date=${encodeURIComponent(dateInput.value)}`
+    );
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "X 投稿文を作れませんでした");
+    }
+    await copyNotePromptText(data.content || "");
+    const intent = data.intent_url;
+    if (intent) {
+      window.open(intent, "_blank", "noopener,noreferrer");
+    }
+    const msg = `X用をコピーしました（${data.chars} 文字）— 投稿画面を開きました。誘導先: ${data.profile_url || "note"}`;
+    showNoteActionToast(msg);
+    logEl.textContent = msg;
+    logEl.classList.remove("error");
+  } catch (e) {
+    const err = String(e.message || e);
+    showNoteActionToast(err, true);
+    logEl.textContent = err;
+    logEl.classList.add("error");
+  }
 }
 
 async function toggleNotePreview(kind = "free") {
@@ -952,11 +982,12 @@ function renderNoteUserGuide(data) {
   }
   if (ready) {
     el.classList.add("note-user-guide--ready");
-    el.innerHTML = `<h3>原稿できました — あとはコピーして note へ</h3>
+    el.innerHTML = `<h3>原稿できました — note と X へ</h3>
       <ol class="note-user-steps">
         <li>下の緑ボタン <strong>全文コピー（note に貼る）</strong></li>
         <li>note.com で新規投稿（または使う下書き）を開き、本文欄に <strong>Cmd+V</strong></li>
         <li>タイトル・アイキャッチを整え、<strong>下書き保存</strong>または<strong>公開</strong></li>
+        <li>任意: <strong>X用コピー → 投稿</strong>で拡散（<a href="https://note.com/echo_tonari2026" target="_blank" rel="noopener">プロフィール</a>へ誘導）</li>
       </ol>`;
   } else {
     el.classList.add("note-user-guide--wait");
@@ -1675,6 +1706,7 @@ noteOpenDefaultBtn?.addEventListener("click", openNoteDraftFreeEditor);
 noteOpenPaidRevealBtn?.addEventListener("click", () => openNoteDraft("reveal", "paid"));
 noteOpenPaidDefaultBtn?.addEventListener("click", () => openNoteDraft("open", "paid"));
 noteCopyManuscriptBtn?.addEventListener("click", () => copyNoteManuscript("free"));
+noteCopyXPostBtn?.addEventListener("click", copyXPostAndOpen);
 noteCopyPaidManuscriptBtn?.addEventListener("click", () => copyNoteManuscript("paid"));
 noteTogglePreviewBtn?.addEventListener("click", () => toggleNotePreview("free"));
 noteTogglePaidPreviewBtn?.addEventListener("click", () => toggleNotePreview("paid"));

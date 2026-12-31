@@ -1,0 +1,7 @@
+# note / X 誘導（X投稿文のリンク先）
+note_profile_url: https://note.com/echo_tonari2026
+
+# 余裕があれば付与（文字数超過時は自動で省略）
+x_hashtags:
+  - 生成AI
+  - テックニュース
