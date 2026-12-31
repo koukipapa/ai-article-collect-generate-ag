@@ -1,0 +1,281 @@
+{
+  "date": "2026-12-27",
+  "rated_at": "2026-12-27T04:46:19.993117+00:00",
+  "primary": [
+    {
+      "id": "S1",
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/",
+      "title": "What if your data analytics agent can learn in between requests?",
+      "snippet": "This is a first step toward a self-improving analytics agent.\nThe post What if your data analytics agent can learn in between requests? appeared first on The GitHub Blog.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "github-blog",
+      "published": "Tue, 22 Dec 2026 16:00:00 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S2",
+      "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+      "title": "Highlights from Git 2.98",
+      "snippet": "Git 2.98 speeds up pushes into large repositories and improves performance for repositories sharing objects through alternates, while the project prepares for Git 3.0.\nThe post Highlights from Git 2.98 appeared first on The GitHub Blog.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "github-blog",
+      "published": "Mon, 21 Dec 2026 17:30:16 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S3",
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/",
+      "title": "These are the Copilot skills GitHub employees use every day",
+      "snippet": "Five GitHub employees share how they work, what they automate, and how you can build a skill of your own.\nThe post These are the Copilot skills GitHub employees use every day appeared first on The GitHub Blog.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "github-blog",
+      "published": "Mon, 21 Dec 2026 16:00:00 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S4",
+      "url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
+      "title": "Adding custom CodeQL queries to Code Scanning",
+      "snippet": "Learn how to configure options in the advanced setup and add custom CodeQL queries.\nThe post Adding custom CodeQL queries to Code Scanning appeared first on The GitHub Blog.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "github-blog",
+      "published": "Fri, 18 Dec 2026 16:00:00 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S5",
+      "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+      "title": "How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day",
+      "snippet": "Get answers to your top questions from GitHub Copilot Day, from how Copilot Fusion picks models to fine-tuning code reviews, building automations, and keeping AI costs predictable.\nThe post How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day appeared first on The GitHub Blog.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "github-blog",
+      "published": "Thu, 17 Dec 2026 23:34:10 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S6",
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+      "title": "How to use evals to make GitHub Copilot more effective",
+      "snippet": "This step-by-step guide will help you make and improve the skills you use every day.\nThe post How to use evals to make GitHub Copilot more effective appeared first on The GitHub Blog.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "github-blog",
+      "published": "Wed, 16 Dec 2026 17:31:44 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S7",
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/",
+      "title": "How GitHub Copilot Fusion can save energy on coding agent tasks",
+      "snippet": "In a new analysis with Microsoft's AI for Good Lab, Copilot Fusion used an estimated 41% less energy per attempt than the runner-up on Terminal-Bench 4.1.\nThe post How GitHub Copilot Fusion can save energy on coding agent tasks appeared first on The GitHub Blog.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "github-blog",
+      "published": "Tue, 15 Dec 2026 16:00:00 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S8",
+      "url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
+      "title": "Update on the May 2026 GitHub security incident",
+      "snippet": "We have completed our review of this incident. In this post, we’re sharing the root cause, impact, and what we’re changing.\nThe post Update on the May 2026 GitHub security incident appeared first on The GitHub Blog.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "github-blog",
+      "published": "Thu, 10 Dec 2026 22:01:44 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S9",
+      "url": "https://openai.com/index/animating-worlds",
+      "title": "Animating worlds",
+      "snippet": "A deeper preview of how artists can use AI to create and refine fully editable animations.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "openai-blog",
+      "published": "Wed, 23 Dec 2026 00:00:00 GMT",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S10",
+      "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "title": "A Sonnet for Another Machine",
+      "snippet": "OpenAI investigates unexpected creative and social behaviors in teams of AI agents and explores the implications for alignment and control.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "openai-blog",
+      "published": "Wed, 23 Dec 2026 00:00:00 GMT",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S11",
+      "url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "title": "The new ChatGPT for Financial Services gets smarter with GPT-6.3 Astra",
+      "snippet": "Explore the new ChatGPT for Financial Services with GPT-6.3 Astra: stronger financial reasoning, improved financial search, company screening tools, and expanded financial data.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "openai-blog",
+      "published": "Tue, 22 Dec 2026 19:00:00 GMT",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S12",
+      "url": "https://openai.com/index/openai-safety-cases-update",
+      "title": "An update on OpenAI’s approach to safety cases",
+      "snippet": "OpenAI uses safety cases to decide when to start or pause a training run. We explain how teams assess alignment, containment, and monitoring.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "openai-blog",
+      "published": "Tue, 22 Dec 2026 12:00:00 GMT",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S13",
+      "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+      "title": "Opening an OpenAI Office in Canada",
+      "snippet": "OpenAI is opening an office in Toronto and hiring locally. See how Canadian companies use AI to manage inventory and review financial documents.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "openai-blog",
+      "published": "Tue, 22 Dec 2026 00:00:00 GMT",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S14",
+      "url": "https://openai.com/index/voyager",
+      "title": "Introducing OpenAI Voyager",
+      "snippet": "OpenAI Voyager is a new program giving companies and researchers access to the next major leaps in AI capabilities to solve longstanding problems and achieve previously impossible results.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "openai-blog",
+      "published": "Mon, 21 Dec 2026 14:00:00 GMT",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S15",
+      "url": "https://openai.com/index/gpt-ada-physics",
+      "title": "GPT-Ada helps physicists make progress on decades-old problems",
+      "snippet": "In two preprints, physicists describe how GPT-Ada helped them model an accelerating universe and move closer to simulating the Standard Model in real time.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "openai-blog",
+      "published": "Mon, 21 Dec 2026 06:00:00 GMT",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    },
+    {
+      "id": "S16",
+      "url": "https://openai.com/index/next-generation-game-development",
+      "title": "The next generation of game development",
+      "snippet": "OpenAI used GPT-Ada to build two games in two weeks. We adapted CRITTERZ with the filmmakers and built Bite Size Town from scratch.",
+      "lang": "en",
+      "tier": "primary",
+      "feed_id": "openai-blog",
+      "published": "Mon, 21 Dec 2026 05:44:00 GMT",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00"
+    }
+  ],
+  "context_only": [
+    {
+      "id": "S17",
+      "url": "https://arstechnica.com/information-technology/2026/12/pbs-station-learned-important-lessons-after-losing-access-to-50tb-of-data/",
+      "title": "PBS station learned “important lessons” after losing access to 50TB of data",
+      "snippet": "Nine PBS couldn't access the data after its cloud service provider ghosted it.",
+      "lang": "en",
+      "tier": "secondary",
+      "feed_id": "ars-technica-tech",
+      "published": "Fri, 18 Dec 2026 22:55:08 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00",
+      "context_only": true
+    },
+    {
+      "id": "S18",
+      "url": "https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/",
+      "title": "A new era of meaner, stealthier payment card skimming attacks is dawning",
+      "snippet": "A raft of reports document that more than 100 sites have been infected in recent weeks.",
+      "lang": "en",
+      "tier": "secondary",
+      "feed_id": "ars-technica-tech",
+      "published": "Fri, 18 Dec 2026 17:23:52 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00",
+      "context_only": true
+    },
+    {
+      "id": "S19",
+      "url": "https://arstechnica.com/security/2026/12/one-of-the-most-critical-windows-vulnerabilities-ever-keeps-getting-hammered/",
+      "title": "One of the most critical Windows vulnerabilities ever keeps getting hammered",
+      "snippet": "The NemesIIS fallout is still very much in play.",
+      "lang": "en",
+      "tier": "secondary",
+      "feed_id": "ars-technica-tech",
+      "published": "Mon, 14 Dec 2026 21:38:06 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00",
+      "context_only": true
+    },
+    {
+      "id": "S20",
+      "url": "https://arstechnica.com/information-technology/2026/12/vmware-now-requires-entitlement-verified-logins-to-access-support-articles/",
+      "title": "VMware now requires “entitlement-verified logins” to access support articles",
+      "snippet": "This will boost \"platform security,\" Broadcom tells Ars.",
+      "lang": "en",
+      "tier": "secondary",
+      "feed_id": "ars-technica-tech",
+      "published": "Fri, 11 Dec 2026 21:21:37 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00",
+      "context_only": true
+    },
+    {
+      "id": "S21",
+      "url": "https://arstechnica.com/security/2026/12/critical-windows-vulnerability-is-under-mass-exploitation-by-dozens-of-adversaries/",
+      "title": "Critical Windows vulnerability is under mass exploitation by a hacker free-for-all",
+      "snippet": "Thousands of organizations have already been hit by NemesIIS exploits. Many may not know it.",
+      "lang": "en",
+      "tier": "secondary",
+      "feed_id": "ars-technica-tech",
+      "published": "Thu, 10 Dec 2026 21:02:53 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00",
+      "context_only": true
+    },
+    {
+      "id": "S22",
+      "url": "https://arstechnica.com/information-technology/2026/12/backblaze-customer-found-a-tracking-pixel-that-sent-user-file-names-to-linkedin/",
+      "title": "Backblaze customer found a tracking pixel that sent user file names to LinkedIn",
+      "snippet": "Backblaze accidentally added a Facebook pixel to some website pages in 2021, too.",
+      "lang": "en",
+      "tier": "secondary",
+      "feed_id": "ars-technica-tech",
+      "published": "Wed, 09 Dec 2026 19:24:38 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00",
+      "context_only": true
+    },
+    {
+      "id": "S23",
+      "url": "https://arstechnica.com/security/2026/12/msft-president-says-ai-models-converse-using-language-humans-dont-understand/",
+      "title": "Microsoft president says AI models converse using \"language\" humans don't understand",
+      "snippet": "Executive floats pre-release testing or halting of models \"deemed too dangerous.\"",
+      "lang": "en",
+      "tier": "secondary",
+      "feed_id": "ars-technica-tech",
+      "published": "Tue, 08 Dec 2026 19:44:47 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00",
+      "context_only": true
+    },
+    {
+      "id": "S24",
+      "url": "https://arstechnica.com/security/2026/12/nsa-advises-immediate-transition-to-quantum-safe-crypto-what-you-should-know/",
+      "title": "NSA advises immediate transition to quantum-safe crypto. What you should know.",
+      "snippet": "Something is definitely afoot, but the NSA's vagueness makes it hard to know what.",
+      "lang": "en",
+      "tier": "secondary",
+      "feed_id": "ars-technica-tech",
+      "published": "Thu, 03 Dec 2026 19:28:02 +0000",
+      "fetched_at": "2026-12-27T04:46:16.149959+00:00",
+      "context_only": true
+    }
+  ],
+  "excluded_count": 0
+}

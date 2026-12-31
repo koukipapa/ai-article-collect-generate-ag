@@ -7,8 +7,10 @@ alwaysApply: true
 
 次をすべて満たすまで「記事完成」「公開可能」と報告しない:
 
-1. `audits/YYYY-MM-DD-report.md` が存在し、**Verdict: PASS**
-2. その日の `data/raw/YYYY-MM-DD/sources-trusted.json` が存在
-3. readable 稿の [Sx] がソース一覧と対応
+1. `drafts/YYYY-MM-DD-translation-signoff.md` が **Verdict: PASS**
+2. `drafts/YYYY-MM-DD-editorial-integrity.md` が **Verdict: PASS**
+3. `audits/YYYY-MM-DD-report.md` が存在し、**Verdict: PASS**
+4. その日の `sources-trusted.json` が存在
+5. readable 稿の各 [Sx] に **URL** があり、末尾ソース一覧と一致
 
 疑わしいときは `auditor` を再度起動する。執筆係に自己監査させない。

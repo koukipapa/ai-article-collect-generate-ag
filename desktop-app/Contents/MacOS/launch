@@ -1,0 +1,102 @@
+#!/bin/bash
+# Desktop launcher: start prototype server (if needed) and open browser. No Terminal window.
+set -euo pipefail
+
+export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin:${PATH:-}"
+
+APP_RESOURCES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+PROJECT_ROOT="$(tr -d '\r\n' <"$APP_RESOURCES/project-root" 2>/dev/null || true)"
+
+log() {
+  echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >>"${LOG:-/tmp/ai-article-app-launch.log}"
+}
+
+if [[ -z "$PROJECT_ROOT" || ! -d "$PROJECT_ROOT" ]]; then
+  /usr/bin/osascript -e 'display alert "AI記事収集生成AG" message "プロジェクトの場所が見つかりません。ターミナルで scripts/install-desktop-app.sh を再実行してください。" as critical'
+  exit 1
+fi
+
+RUNTIME_DIR="$PROJECT_ROOT/.prototype"
+RUNTIME_JSON="$RUNTIME_DIR/runtime.json"
+mkdir -p "$RUNTIME_DIR"
+LOG="$RUNTIME_DIR/launch.log"
+
+pick_python() {
+  if [[ -x "$PROJECT_ROOT/.venv/bin/python3" ]]; then
+    echo "$PROJECT_ROOT/.venv/bin/python3"
+    return
+  fi
+  if [[ -x /usr/bin/python3 ]]; then
+    echo /usr/bin/python3
+    return
+  fi
+  command -v python3 || true
+}
+
+open_browser() {
+  local port="$1"
+  /usr/bin/open "http://127.0.0.1:${port}/"
+}
+
+server_alive() {
+  local py="$1"
+  if [[ ! -f "$RUNTIME_JSON" ]]; then
+    return 1
+  fi
+  local pid port
+  pid="$("$py" -c "import json, pathlib; d=json.loads(pathlib.Path('${RUNTIME_JSON}').read_text()); print(d.get('pid',''))" 2>/dev/null || true)"
+  port="$("$py" -c "import json, pathlib; d=json.loads(pathlib.Path('${RUNTIME_JSON}').read_text()); print(d.get('port',''))" 2>/dev/null || true)"
+  if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
+    echo "$port"
+    return 0
+  fi
+  return 1
+}
+
+PY="$(pick_python)"
+if [[ -z "$PY" ]]; then
+  /usr/bin/osascript -e 'display alert "AI記事収集生成AG" message "Python3 が見つかりません。install-desktop-app.sh を実行してください。" as critical'
+  exit 1
+fi
+
+log "launch start PY=$PY PROJECT=$PROJECT_ROOT"
+
+if existing_port="$(server_alive "$PY")"; then
+  log "reuse server port=$existing_port"
+  open_browser "$existing_port"
+  exit 0
+fi
+
+if [[ -f "$PROJECT_ROOT/.env" ]]; then
+  set -a
+  # shellcheck disable=SC1091
+  source <(grep -v '^#' "$PROJECT_ROOT/.env" | grep -v '^$' | sed 's/^/export /') 2>/dev/null || true
+  set +a
+fi
+if ! "$PY" -c "import yaml" 2>/dev/null; then
+  /usr/bin/osascript -e 'display alert "AI記事収集生成AG" message "初回セットアップが必要です。\n\nターミナルで:\n cd '"$PROJECT_ROOT"'\n ./scripts/install-desktop-app.sh" as informational'
+  exit 1
+fi
+
+cd "$PROJECT_ROOT"
+log "starting serve.py"
+nohup "$PY" "$PROJECT_ROOT/prototype/serve.py" >>"$PROJECT_ROOT/.prototype/server.log" 2>&1 &
+disown "$!" 2>/dev/null || true
+
+port=""
+for _ in $(seq 1 40); do
+  if port="$(server_alive "$PY")"; then
+    break
+  fi
+  sleep 0.5
+done
+
+if [[ -z "$port" ]]; then
+  log "startup failed — see server.log"
+  /usr/bin/osascript -e 'display alert "AI記事収集生成AG" message "サーバー起動に失敗しました。\n'"$PROJECT_ROOT/.prototype/server.log"'" as critical'
+  exit 1
+fi
+
+log "open browser port=$port"
+open_browser "$port"
+exit 0

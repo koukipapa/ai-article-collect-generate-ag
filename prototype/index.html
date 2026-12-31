@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI記事収集生成AG — プロトタイプ</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>AI記事収集生成AG</h1>
+      <p>12段パイプライン · 査読レポート · note 投稿準備（画面版は右上バッジ <strong>UI 番号</strong> で確認）</p>
+      <p class="launcher-hint" id="launcher-hint">デスクトップの <strong>AI記事収集生成AG.app</strong> から起動したローカル画面です。</p>
+    </header>
+    <div id="activity-banner" class="activity-banner hidden" role="status" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="activity-text">実行中…</span>
+    </div>
+    <div id="e2e-next-banner" class="e2e-next-banner hidden" role="status" aria-live="polite">
+      <strong id="e2e-next-title">一気通貫のあとにやること</strong>
+      <ol id="e2e-next-list"></ol>
+    </div>
+    <div class="toolbar">
+      <label for="date">対象日（JST想定）</label>
+      <input type="date" id="date" />
+      <p class="date-context-hint" id="date-context-hint" role="status"></p>
+      <button type="button" id="use-recommended-date" class="secondary hidden" title="過去の完成稿を見るときだけ（新規収集は本日 JST を選ぶ）">完成稿の日付へ</button>
+      <button type="button" id="refresh" class="secondary" title="前回の成果物を drafts/_archive に退避し、画面を未着手に戻します">状態を更新（前回を退避してリセット）</button>
+      <button type="button" id="full-refresh-run" class="btn-primary">⚡ 一気通貫：調査→動向→応用→note</button>
+      <p class="session-hint" id="session-hint" role="status"></p>
+      <details class="toolbar-advanced">
+        <summary>個別ステップ（上級者・デバッグ）</summary>
+        <div class="toolbar-advanced-inner">
+          <button type="button" id="scrape" class="secondary" title="収集+信頼+応用テーマのみ">① 収集のみ</button>
+          <button type="button" id="collect" class="secondary" title="RSSのみ（従来）">①b RSSのみ</button>
+          <button type="button" id="trust-rate" class="secondary">② 信頼のみ</button>
+          <button type="button" id="pipeline-run" class="secondary" title="記事のみ（note なし）">▶ 記事のみ</button>
+        </div>
+      </details>
+      <p class="workflow-hint" id="workflow-hint">
+        <strong>想定フロー:</strong> 起動で <strong>未着手</strong> 表示 → やり直すときは「状態を更新」で前回稿を <code>drafts/_archive</code> へ退避 →
+        <strong>一気通貫</strong>で <strong>その時点の</strong> 各社公式HP・GitHub・Zenn・note を収集し、
+        技術動向記事（監査付き）と <strong>実務応用記事（収集次第・1日上限5本）</strong>、<strong>note 原稿（⑬〜⑯）</strong>まで自動。note への反映は<strong>全文コピー</strong>で行います（要 <code>CURSOR_API_KEY</code>）。
+      </p>
+      <details class="app-purpose" id="app-purpose">
+        <summary>初回セットアップ</summary>
+        <ol>
+          <li><code>config/env.example</code> → <code>.env</code> に <code>CURSOR_API_KEY</code></li>
+          <li><code>pip install -r requirements.txt</code>（<code>cursor-sdk</code> 含む）</li>
+          <li>一気通貫を押す — 完了後 <strong>全文コピー（note に貼る）</strong> → note.com で投稿</li>
+        </ol>
+        <p class="app-purpose-foot">依頼文コピーは API 未設定時の<strong>予備</strong>（画面下部の「手動フォールバック」）。</p>
+      </details>
+      <button type="button" id="note-open-toolbar-free" class="note-open-toolbar hidden" title="無料 note 稿">
+        📝 無料原稿を開く
+      </button>
+      <button type="button" id="note-open-toolbar-paid" class="note-open-toolbar note-open-toolbar-paid hidden" title="note-paid-draft.md — Copilot Skills 実践ガイド（第5回）">
+        💎 有料原稿を開く
+      </button>
+      <span id="conn-status" class="badge blocked">接続確認中…</span>
+      <span id="publish-badge" class="badge blocked">—</span>
+    </div>
+    <main>
+      <div class="summary">
+        <div class="card">
+          <div class="value" id="done-count">0 / 12</div>
+          <div class="label">成果物ステップ</div>
+        </div>
+        <div class="card">
+          <div class="value" id="auto-status">—</div>
+          <div class="label">自動実行（API）</div>
+        </div>
+        <div class="card">
+          <div class="value" id="current-step-label">—</div>
+          <div class="label">いまのステップ</div>
+        </div>
+        <div class="card card-trust">
+          <div class="value" id="trust-score">—</div>
+          <div class="label">信頼スコア（査読）</div>
+        </div>
+        <div class="card card-applied">
+          <div class="value" id="applied-count" title="収集・テーマ選定後に本数が決まります">—</div>
+          <div class="label">応用記事（完了/今回企画）</div>
+        </div>
+      </div>
+      <section class="quality-report" id="quality-report-section" aria-labelledby="qr-title">
+        <h2 id="qr-title">AIニュース査読レポート</h2>
+        <p class="qr-sub">docs/05 に基づく自動集計（記事・ゲート・3軸）。独立した人間査読の代替ではありません。</p>
+        <div class="qr-grid" id="quality-checks"></div>
+        <div class="qr-axes" id="quality-axes"></div>
+        <div class="qr-gates" id="quality-gates"></div>
+        <details class="qr-fixes">
+          <summary>検出された修正候補</summary>
+          <ul id="quality-fixes"></ul>
+        </details>
+        <p class="qr-meta" id="quality-meta"></p>
+      </section>
+      <section class="pipeline-section" aria-labelledby="pipeline-title">
+        <h2 id="pipeline-title">記事パイプライン（①〜⑫）</h2>
+        <p class="pipeline-section-hint">一気通貫実行時は③〜⑩も自動（貼り付け不要）。緑の <strong>完了</strong> は「ファイルがある」印で、実行中は上部バナーと <code>phase</code> を見てください。</p>
+        <p class="pipeline-job-hint hidden" id="pipeline-job-hint" role="status"></p>
+        <ol class="pipeline" id="pipeline"></ol>
+        <details class="orchestrator-panel orch-primary-collapse manual-fallback" id="orch-primary-collapse">
+          <summary class="orch-primary-summary">
+            <span class="orch-primary-title">手動フォールバック：班長依頼文（③〜⑩・API なし時）</span>
+            <span class="orch-primary-hint" id="orch-collapse-hint"></span>
+          </summary>
+          <div class="orch-primary-body">
+            <details class="why-auto" open>
+              <summary>自動で最後まで進む？（フル実行ボタン）</summary>
+              <p><strong>▶ 今日のフル実行</strong> で①収集→②信頼→③〜⑩（班長・サブ）→⑪品質→⑫二次文脈まで順に走らせます。</p>
+              <ul>
+                <li><strong>初回だけ:</strong> <code>pip install -r requirements.txt</code>、<code>config/env.example</code> を <code>.env</code> にコピーし <code>CURSOR_API_KEY</code> を設定</li>
+                <li><strong>③〜⑩</strong> は Cursor SDK がローカルで Agent を起動（数分〜十数分）。キー未設定時は①②⑫までで停止し画面に表示されます</li>
+                <li>進捗はこの画面が <strong>約5秒ごとに自動更新</strong>（手動の「状態を更新」は不要）</li>
+              </ul>
+            </details>
+            <p class="orch-steps"><strong>手動の手順:</strong> ①収集 → ②信頼判定 → 下の文をコピー → <strong>このリポジトリを開いた Cursor の Agent チャットに貼って送信</strong>（コピーだけでは何も動きません）→ 班長が③〜を終えるまで待つ → 画面を再読み込み。</p>
+            <p class="orch-steps orch-steps--warn"><strong>一気通貫ボタン</strong>を使った場合は<strong>貼り付け不要</strong>です。依頼文コピーは API キーがないときの予備です。</p>
+            <label for="orch-prompt" class="sr-only">班長への依頼文</label>
+            <textarea id="orch-prompt" rows="12" readonly></textarea>
+            <div class="orch-actions">
+              <button type="button" id="copy-prompt">依頼文をコピー</button>
+              <button type="button" id="reload-prompt" class="secondary">依頼文を日付で再生成</button>
+              <span id="copy-toast" class="copy-toast hidden" role="status">コピーしました — 別チャットに貼って「送信」しないと実行されません（一気通貫ボタンとは別経路）</span>
+            </div>
+            <p class="project-path" id="project-path"></p>
+          </div>
+        </details>
+      </section>
+      <section class="note-panel" id="note-panel" aria-labelledby="note-title">
+        <h2 id="note-title">note 投稿準備</h2>
+        <p class="note-panel-sub">
+          工程<strong>⑬〜⑯</strong>まで一気通貫で自動。<strong>note への投稿</strong>は下の<strong>全文コピー</strong>で貼り付け（Playwright 自動反映は使いません）。
+          工程ログ内の<strong>ボタンは失敗時のみ</strong>（成功後は非表示）。
+        </p>
+        <p id="note-server-warn" class="note-server-warn hidden" role="alert">
+          <strong>互換チェック:</strong> note API が古いサーバーです（いまの実行の障害ではありません）。
+          デスクトップの <strong>AI記事収集生成AG.app</strong> を開き直し、このタブで <strong>Cmd+Shift+R</strong>。
+          上部が「<strong>ローカル API OK</strong>」なら通常は表示されません。
+        </p>
+        <p id="note-stale-banner" class="note-stale-banner hidden" role="status">
+          <strong>リセット済み・今回の一気通貫は未実行です。</strong>
+          下に <strong>PASS やファイルパス</strong> が見えても、それは<strong>前回の成果物</strong>です（消していないため）。
+          今回用に作り直す場合は、上部の<strong>一気通貫</strong>を実行してください。前回の稿をそのまま note に出すなら、リセットせず日付のまま緑枠のコピーを使えます。
+        </p>
+        <div id="note-rollback-banner" class="note-rollback-banner hidden" role="alert">
+          <strong>差し戻し</strong> — <span id="note-rollback-text"></span>
+          <ul id="note-rollback-findings" class="note-rollback-findings"></ul>
+          <button type="button" id="note-copy-revision" class="secondary">⑭ 差し戻し修正依頼文をコピー</button>
+        </div>
+        <div class="note-flow-intro">
+          <p class="note-interaction-key" id="note-interaction-key">
+            <span class="note-key note-key--display">表示</span> 進捗・ファイル名（押せない）
+            <span class="note-key note-key--auto">自動</span> 一気通貫が実行（ボタン不要）
+            <span class="note-key note-key--btn">ボタン</span> 押すと下に書いた動作
+          </p>
+          <nav class="note-phase-rail" id="note-phase-rail" aria-label="note 自動処理の進捗（13から17・クリック不可）">
+            <span class="note-phase-rail__loading">進捗を読み込み中…</span>
+          </nav>
+          <p class="note-rail-caption">↑ 進捗チップは<strong>ステータス表示のみ</strong>（ボタンではありません）。</p>
+          <p class="note-progress" id="note-progress">自動処理ファイル: —</p>
+          <p class="note-progress-hint" id="note-progress-hint">
+            上の件数は<strong>生成ファイルの有無</strong>。投稿可否は右のバッジ（読みやすさ 15・ファクト 16 の PASS）。
+          </p>
+          <details class="note-pass-meaning" id="note-pass-meaning">
+            <summary>PASS の意味（投稿前に読む）</summary>
+            <ul id="note-pass-meaning-list">
+              <li><strong>公開ゲート</strong>（画面上部）— パイプライン①〜⑩の成果物と監査。一次 HTML の全文再検証ではありません。</li>
+              <li><strong>note 投稿ゲート</strong> — ⑭稿＋⑮⑯ Verdict PASS。readable との整合のみ。販売力・PV は保証しません。</li>
+              <li><strong>⑯b URL 生存確認</strong>（任意）— HTTP 到達性のみ。本文が主張を裏付けることは保証しません。</li>
+              <li><strong>⑯ 根拠行</strong> — 再現用の [Sx]・抜粋参照。人手による全文読了の証明ではありません。</li>
+              <li><strong>⑯′ 販売品質（参考）</strong> — フック・CTA・有料整合。⑯・投稿ゲートを上書きしません。</li>
+              <li><strong>デスク仕上げ（自動）</strong> — <code>note_desk_polish.py</code> で [Sx]→読者向け番号、制作ルール文の除去、語尾整形。<code>note_desk_lint.py</code> で FAIL なら ⑭ へ。</li>
+            </ul>
+          </details>
+          <span id="note-gate-badge" class="badge blocked" title="動向記事の公開ゲート">動向記事ゲート</span>
+          <span id="note-publish-ready-badge" class="badge blocked hidden" title="15・16 の Verdict が PASS のとき">投稿チェック 15/16</span>
+          <span id="note-sales-badge" class="badge advisory hidden" title="⑯′参考。FAILでも既定では投稿を止めない">販売品質: —</span>
+          <span id="note-paid-badge" class="badge blocked" title="⑭b 有料本文の有無">有料稿: 確認中</span>
+          <p id="note-url-lint-status" class="note-url-lint hidden" role="status"></p>
+        </div>
+        <div id="note-user-guide" class="note-user-guide" aria-live="polite">
+          <p>一気通貫の完了後、<strong>全文コピー</strong> で note に貼り付けてください。</p>
+        </div>
+        <div id="note-site-banner" class="note-site-banner hidden" role="status" aria-live="polite" hidden>
+          <h3 id="note-site-banner-title">note.com 下書き</h3>
+          <p id="note-site-banner-desc"></p>
+          <p id="note-site-banner-url" class="note-site-banner-url hidden"><code id="note-site-edit-url">—</code></p>
+          <div class="note-site-banner-actions hidden">
+            <button type="button" id="note-open-site-draft" class="note-open-secondary hidden" tabindex="-1" aria-hidden="true">下書き URL を自動で開く（本文反映なし）</button>
+            <button type="button" id="note-run-draft-push-banner" class="note-open-primary hidden" tabindex="-1" aria-hidden="true">⑱ note に下書き＋アイキャッチを作成</button>
+          </div>
+        </div>
+        <div class="note-manuscript-hub" id="note-manuscript-hub" hidden>
+          <div class="note-manuscript-badges">
+            <span id="note-ms-summary-site" class="badge blocked">note.com 下書き: —</span>
+            <span id="note-ms-summary-free" class="badge blocked">PC内 md: —</span>
+            <span id="note-ms-summary-paid" class="badge blocked">有料 md: —</span>
+          </div>
+        </div>
+        <div class="note-manuscript" id="note-manuscript-panel" hidden aria-labelledby="note-manuscript-title">
+          <h3 id="note-manuscript-title">note 投稿用原稿（このPCの md）</h3>
+          <p class="note-manuscript-desc">
+            <strong>15/16 PASS</strong> の <code>note-free-draft.md</code> です。<strong>「全文コピー」</strong>で note のエディタに貼り付けて下書き保存・公開してください。
+          </p>
+          <p class="note-manuscript-path"><code id="note-manuscript-path">—</code></p>
+          <p class="note-manuscript-meta" id="note-manuscript-meta"></p>
+          <p id="note-action-toast" class="note-action-toast hidden" role="status"></p>
+          <ul class="note-button-legend" id="note-button-legend">
+            <li><strong>全文コピー</strong> — note 投稿用（これだけで十分なことが多い）</li>
+            <li><strong>Finder で表示</strong> — ファイルの場所（反応は緑の1行メッセージ）</li>
+            <li><strong>TextEdit で開く</strong> — macOS のメモ帳相当で md を表示</li>
+            <li><strong>アプリ内プレビュー</strong> — このページ内で読むだけ</li>
+          </ul>
+          <div class="note-manuscript-actions">
+            <button type="button" id="note-copy-manuscript" class="note-open-primary">全文コピー（note に貼る）</button>
+            <button type="button" id="note-open-reveal" class="secondary">Finder で表示</button>
+            <button type="button" id="note-open-default" class="secondary">TextEdit で開く</button>
+            <button type="button" id="note-toggle-preview" class="secondary">アプリ内プレビュー</button>
+          </div>
+          <p class="note-manuscript-foot">「既定アプリで開く」は廃止し、役割が分かるよう上に整理しました。前面にウィンドウが出ないときは Dock を確認してください。</p>
+          <pre class="note-manuscript-preview hidden" id="note-manuscript-preview" aria-label="無料原稿プレビュー"></pre>
+        </div>
+        <div class="note-manuscript note-manuscript--paid" id="note-paid-manuscript-panel" hidden aria-labelledby="note-paid-manuscript-title">
+          <h3 id="note-paid-manuscript-title">有料第5回 — Copilot Skills 実践ガイド</h3>
+          <p class="note-manuscript-desc">
+            正本 <code>drafts/…-note-paid-draft.md</code>（無料第1回 CTA の同梱リストと一致）。目次 <code>note-paid-outline.md</code>。
+            ⑮⑯は<strong>無料稿向け</strong> — 有料は別途ファクト確認を推奨。
+          </p>
+          <p class="note-manuscript-path"><code id="note-paid-manuscript-path">—</code></p>
+          <p class="note-manuscript-meta" id="note-paid-manuscript-meta"></p>
+          <div class="note-manuscript-actions">
+            <button type="button" id="note-open-paid-primary" class="note-open-primary note-open-primary--paid" data-note-kind="paid">有料原稿を開く</button>
+            <button type="button" id="note-open-paid-default" class="secondary" data-note-kind="paid">デフォルトアプリで開く</button>
+            <button type="button" id="note-open-paid-reveal" class="secondary" data-note-kind="paid">Finder で表示</button>
+            <button type="button" id="note-copy-paid-manuscript" class="secondary" data-note-kind="paid">全文コピー</button>
+            <button type="button" id="note-toggle-paid-preview" class="secondary" data-note-kind="paid">アプリ内プレビュー</button>
+          </div>
+          <pre class="note-manuscript-preview hidden" id="note-paid-manuscript-preview" aria-label="有料原稿プレビュー"></pre>
+        </div>
+        <details class="note-flow-log" id="note-flow-log">
+          <summary class="note-flow-log-summary" id="note-flow-log-summary">
+            工程ログ（13〜17）— 状態の確認用（<strong>チップは押せません</strong>・ボタンは各工程に説明付き）
+          </summary>
+        <p class="note-flow-details-hint" id="note-flow-hint">
+          ここは Agent が自動で実行した記録です。<strong>投稿まで進んでいれば何も押さないでください。</strong>
+        </p>
+        <ol class="note-flow" id="note-flow" aria-label="note 自動処理 13から17">
+          <li class="note-flow-step" data-note-id="13">
+            <div class="note-flow-head">
+              <span class="note-flow-num">⑬</span>
+              <div class="note-flow-titles"><strong>note 資産を用意</strong> <code>note-publish-planner</code>（この画面）</div>
+              <span class="note-flow-status" id="note-status-13"></span>
+            </div>
+            <p class="note-flow-desc">シリーズ案・競合・outline・メトリクスひな型を <code>drafts/</code> に置きます。</p>
+            <p class="note-flow-zone-title"><span class="note-key note-key--auto">自動</span> 一気通貫／スクリプトで生成（通常はボタン不要）</p>
+            <div class="note-flow-zone note-flow-zone--optional">
+              <p class="note-flow-zone-label"><span class="note-key note-key--btn">ボタン</span> 失敗時・ファイルを作り直すときだけ</p>
+              <ul class="note-ctrl-list">
+                <li class="note-ctrl">
+                  <button type="button" id="note-generate" class="note-ctrl-btn">⑬ 資産を再生成（スクリプト）</button>
+                  <p class="note-ctrl-desc">押すと: シリーズ・競合ブリーフ等を<strong>上書き生成</strong>（既存の note 資産 md を更新）。</p>
+                </li>
+                <li class="note-ctrl">
+                  <button type="button" id="note-value-pack" class="note-ctrl-btn secondary">⑬b 独自価値パックを生成</button>
+                  <p class="note-ctrl-desc">押すと: 差別化用の JSON／MD を <code>data/raw/…</code> と drafts に出力。</p>
+                </li>
+                <li class="note-ctrl">
+                  <button type="button" id="note-copy-differentiation" class="note-ctrl-btn secondary">競合差分 — Agent 依頼文をコピー</button>
+                  <p class="note-ctrl-desc">押すと: Cursor チャットに貼る<strong>文言だけ</strong>をクリップボードへ（ファイルは作りません）。</p>
+                </li>
+              </ul>
+            </div>
+            <p id="note-value-pack-status" class="note-url-lint hidden" role="status"></p>
+            <p class="note-files-caption"><span class="note-key note-key--display">表示</span> 期待ファイル（クリック不可）</p>
+            <div class="note-flow-files" id="note-files-13"></div>
+          </li>
+          <li class="note-flow-step" data-note-id="14">
+            <div class="note-flow-head">
+              <span class="note-flow-num">⑭</span>
+              <div class="note-flow-titles"><strong>無料 note 本文</strong> <code>note-article-editor</code></div>
+              <span class="note-flow-status" id="note-status-14"></span>
+            </div>
+            <p class="note-flow-desc">無料投稿用本文 <code>note-free-draft.md</code> を作ります。</p>
+            <p class="note-flow-zone-title"><span class="note-key note-key--auto">自動</span> 一気通貫が Agent で執筆（この工程に必須ボタンはありません）</p>
+            <div class="note-flow-zone note-flow-zone--manual">
+              <details class="manual-fallback">
+                <summary><span class="note-key note-key--btn">ボタン</span> 手動フォールバック（API なしで Cursor だけ使うとき）</summary>
+                <ul class="note-ctrl-list">
+                  <li class="note-ctrl">
+                    <button type="button" id="note-copy-prompt" class="note-ctrl-btn secondary">⑭ 編集依頼文をコピー</button>
+                    <p class="note-ctrl-desc">押すと: note 無料稿を書かせる<strong>プロンプト全文</strong>をクリップボードへ。</p>
+                  </li>
+                  <li class="note-ctrl">
+                    <button type="button" id="note-copy-revision-step" class="note-ctrl-btn secondary hidden">⑭ 差し戻し修正依頼文をコピー</button>
+                    <p class="note-ctrl-desc note-revision-desc hidden">押すと: ⑮⑯ FAIL 時の<strong>修正用プロンプト</strong>をクリップボードへ。</p>
+                  </li>
+                </ul>
+              </details>
+            </div>
+            <div class="note-flow-findings" id="note-findings-14" aria-live="polite"></div>
+            <p class="note-files-caption"><span class="note-key note-key--display">表示</span> 期待ファイル（クリック不可）</p>
+            <div class="note-flow-files" id="note-files-14"></div>
+          </li>
+          <li class="note-flow-step" data-note-id="141">
+            <div class="note-flow-head">
+              <span class="note-flow-num">⑭b</span>
+              <div class="note-flow-titles"><strong>有料 note 本文</strong> <code>note-paid-article-editor</code></div>
+              <span class="note-flow-status" id="note-status-141"></span>
+            </div>
+            <p class="note-flow-desc"><code>note-paid-outline.md</code> に沿った第5回稿（<code>note-paid-draft.md</code>）。無料の⑮⑯とは別枠です。</p>
+            <p class="note-flow-zone-title"><span class="note-key note-key--auto">自動</span> 一気通貫で有料稿を生成（必須ボタンなし）</p>
+            <div class="note-flow-zone note-flow-zone--optional">
+              <p class="note-flow-zone-label"><span class="note-key note-key--btn">ボタン</span> 原稿ファイルを開くとき（編集・確認用）</p>
+              <ul class="note-ctrl-list">
+                <li class="note-ctrl">
+                  <button type="button" id="note-open-paid-step" class="note-ctrl-btn secondary">⑭b 有料原稿を開く</button>
+                  <p class="note-ctrl-desc">押すと: <code>note-paid-draft.md</code> を<strong>エディタ／Finder</strong>で開く（再生成ではありません）。</p>
+                </li>
+              </ul>
+            </div>
+            <p class="note-files-caption"><span class="note-key note-key--display">表示</span> 期待ファイル（クリック不可）</p>
+            <div class="note-flow-files" id="note-files-141"></div>
+          </li>
+          <li class="note-flow-step" data-note-id="15">
+            <div class="note-flow-head">
+              <span class="note-flow-num">⑮</span>
+              <div class="note-flow-titles"><strong>読みやすさ確認</strong> <code>note-readability-checker</code></div>
+              <span class="note-flow-status" id="note-status-15"></span>
+            </div>
+            <p class="note-flow-desc">無料稿の日本語・構成をレビューし、Verdict をレポートに残します。</p>
+            <p class="note-flow-zone-title"><span class="note-key note-key--auto">自動</span> 一気通貫がチェック（必須ボタンなし）</p>
+            <div class="note-flow-zone note-flow-zone--manual">
+              <details class="manual-fallback">
+                <summary><span class="note-key note-key--btn">ボタン</span> 手動フォールバック</summary>
+                <ul class="note-ctrl-list">
+                  <li class="note-ctrl">
+                    <button type="button" id="note-copy-readability" class="note-ctrl-btn secondary">⑮ 読みやすさ依頼文をコピー</button>
+                    <p class="note-ctrl-desc">押すと: 読みやすさ Agent 用<strong>プロンプト</strong>をクリップボードへ。</p>
+                  </li>
+                </ul>
+              </details>
+            </div>
+            <div class="note-flow-findings" id="note-findings-15"></div>
+            <p class="note-files-caption"><span class="note-key note-key--display">表示</span> 期待ファイル（クリック不可）</p>
+            <div class="note-flow-files" id="note-files-15"></div>
+          </li>
+          <li class="note-flow-step" data-note-id="16">
+            <div class="note-flow-head">
+              <span class="note-flow-num">⑯</span>
+              <div class="note-flow-titles"><strong>公開前ファクト</strong> <code>note-pre-publish-fact-checker</code></div>
+              <span class="note-flow-status" id="note-status-16"></span>
+            </div>
+            <p class="note-flow-desc">数値・URL・誤解表現を readable と照合。投稿ゲートはこの Verdict が PASS のとき。</p>
+            <p class="note-flow-zone-title"><span class="note-key note-key--auto">自動</span> 一気通貫がファクトチェック（必須ボタンなし）</p>
+            <div class="note-flow-zone note-flow-zone--optional">
+              <p class="note-flow-zone-label"><span class="note-key note-key--btn">ボタン</span> 任意の補助（投稿判定そのものではありません）</p>
+              <ul class="note-ctrl-list">
+                <li class="note-ctrl">
+                  <button type="button" id="note-url-lint" class="note-ctrl-btn secondary">⑯b URL 生存チェックを実行</button>
+                  <p class="note-ctrl-desc">押すと: 稿内 URL に HTTP でアクセスし、結果をこの画面に表示（スクリプト実行）。</p>
+                </li>
+                <li class="note-ctrl">
+                  <button type="button" id="note-fc-evidence" class="note-ctrl-btn secondary">根拠行のひな型を生成</button>
+                  <p class="note-ctrl-desc">押すと: ファクト用の[ Sx ]参照行テンプレを drafts に出力。</p>
+                </li>
+                <li class="note-ctrl">
+                  <details class="manual-fallback">
+                    <summary>手動: ⑯ Agent 依頼文</summary>
+                    <button type="button" id="note-copy-fact" class="note-ctrl-btn secondary">⑯ ファクト依頼文をコピー</button>
+                    <p class="note-ctrl-desc">押すと: ファクトチェック用<strong>プロンプト</strong>をクリップボードへ。</p>
+                  </details>
+                </li>
+              </ul>
+            </div>
+            <div class="note-flow-findings" id="note-findings-16"></div>
+            <p class="note-files-caption"><span class="note-key note-key--display">表示</span> 期待ファイル（クリック不可）</p>
+            <div class="note-flow-files" id="note-files-16"></div>
+          </li>
+          <li class="note-flow-step note-flow-advisory" data-note-id="162">
+            <div class="note-flow-head">
+              <span class="note-flow-num">⑯′</span>
+              <div class="note-flow-titles"><strong>販売品質（参考）</strong> <code>note-sales-quality-reviewer</code></div>
+              <span class="note-flow-status" id="note-status-162"></span>
+            </div>
+            <p class="note-flow-desc">フック・CTA・有料整合。FAIL でも<strong>既定では投稿を止めません</strong>（⑮⑯がゲート）。</p>
+            <p class="note-flow-zone-title"><span class="note-key note-key--auto">自動</span> 一気通貫で参考レビュー（必須ボタンなし）</p>
+            <div class="note-flow-zone note-flow-zone--optional">
+              <p class="note-flow-zone-label"><span class="note-key note-key--btn">ボタン</span> 手動でレビューを足すとき</p>
+              <ul class="note-ctrl-list">
+                <li class="note-ctrl">
+                  <button type="button" id="note-sales-scaffold" class="note-ctrl-btn secondary">販売品質レポートのひな型を生成</button>
+                  <p class="note-ctrl-desc">押すと: SQ レビュー用 md の<strong>空テンプレ</strong>を drafts に作成。</p>
+                </li>
+                <li class="note-ctrl">
+                  <button type="button" id="note-copy-sales" class="note-ctrl-btn secondary">⑯′ 販売品質依頼文をコピー</button>
+                  <p class="note-ctrl-desc">押すと: 販売品質 Agent 用<strong>プロンプト</strong>をクリップボードへ。</p>
+                </li>
+              </ul>
+            </div>
+            <div class="note-flow-findings" id="note-findings-162"></div>
+            <p class="note-files-caption"><span class="note-key note-key--display">表示</span> 期待ファイル（クリック不可）</p>
+            <div class="note-flow-files" id="note-files-162"></div>
+          </li>
+          <li class="note-flow-step note-flow-step--skipped" data-note-id="18" hidden>
+            <p class="note-flow-desc">⑱ ブラウザ自動反映は<strong>廃止</strong>。⑯ PASS 後は上部の<strong>全文コピー</strong>を使います。</p>
+          </li>
+          <li class="note-flow-step note-flow-human" data-note-id="publish">
+            <div class="note-flow-head">
+              <span class="note-flow-num">—</span>
+              <div class="note-flow-titles"><strong>note で公開</strong>（あなた・任意）</div>
+              <span class="note-flow-status" id="note-status-publish">あとで</span>
+            </div>
+            <p class="note-flow-desc">
+              <span class="note-key note-key--you">あなた</span> 上部の<strong>全文コピー</strong> → note.com で貼り付け → タイトル・アイキャッチを整えて<strong>公開</strong>（または下書き保存）。このカードは<strong>ボタンではありません</strong>。
+            </p>
+          </li>
+          <li class="note-flow-step" data-note-id="17">
+            <div class="note-flow-head">
+              <span class="note-flow-num">⑰</span>
+              <div class="note-flow-titles"><strong>公開後の改善</strong> <code>note-improvement-analyst</code></div>
+              <span class="note-flow-status" id="note-status-17"></span>
+            </div>
+            <p class="note-flow-desc"><span class="note-key note-key--you">公開後</span> note の PV 等を YAML に書いたあとで使います（投稿前には不要）。</p>
+            <div class="note-flow-zone note-flow-zone--optional">
+              <p class="note-flow-zone-label"><span class="note-key note-key--btn">ボタン</span> 公開後の運用</p>
+              <ul class="note-ctrl-list">
+                <li class="note-ctrl">
+                  <button type="button" id="note-metrics-refresh" class="note-ctrl-btn secondary">メトリクスシートを更新</button>
+                  <p class="note-ctrl-desc">押すと: <code>note-metrics-template</code> 等を<strong>スクリプトで再生成／更新</strong>。</p>
+                </li>
+                <li class="note-ctrl">
+                  <button type="button" id="note-copy-improvement" class="note-ctrl-btn secondary">⑰ 改善依頼文をコピー</button>
+                  <p class="note-ctrl-desc">押すと: 公開後分析 Agent 用<strong>プロンプト</strong>をクリップボードへ（⑭と同じターンでは実行しない）。</p>
+                </li>
+              </ul>
+            </div>
+            <p class="note-files-caption"><span class="note-key note-key--display">表示</span> 期待ファイル（クリック不可）</p>
+            <div class="note-flow-files" id="note-files-17"></div>
+          </li>
+        </ol>
+        </details>
+        <details class="note-regen-details" id="note-regen-details">
+          <summary>再生成・手動依頼文（上級者・失敗時のみ）</summary>
+          <p class="note-flow-details-hint">「資産を生成」等は<strong>上書き</strong>します。一気通貫成功後は使わないでください。</p>
+        </details>
+        <div id="note-series-preview" class="note-preview"></div>
+        <details class="qr-fixes">
+          <summary>生成ファイル一覧</summary>
+          <ul id="note-asset-list"></ul>
+        </details>
+      </section>
+      <div class="log" id="log">収集ログはここに表示されます。</div>
+    </main>
+    <script src="/app.js?v=47"></script>
+  </body>
+</html>

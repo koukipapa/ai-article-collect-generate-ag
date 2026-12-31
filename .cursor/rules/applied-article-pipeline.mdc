@@ -1,0 +1,29 @@
+---
+description: 応用記事量産レイヤー（動向パイプラインの後または並行）。一気通貫スクレイプ後に S1〜S6。
+alwaysApply: false
+---
+
+# 応用記事一気通貫
+
+製品定義: `docs/08-応用記事一気通貫.md`  
+収集設定: `config/scrape-targets.yaml`
+
+## 手順 S1〜S6
+
+1. `scrape-collector` または `make scrape` → `data/raw/YYYY-MM-DD/sources.json`
+2. `source-trust-rater`（従来どおり）
+3. `scripts/applied_topic_picker.py` → `drafts/YYYY-MM-DD-applied-topics.md`
+4. `applied-article-writer` → `drafts/YYYY-MM-DD/applied/*.md`
+5. `applied-fact-gate` → `*-applied-signoff.md` **PASS**
+6. 任意 `note-article-editor`（応用稿のみ）→ 人間が公開判断
+
+動向10段（`daily-pipeline-order`）と **同一ターンで auditor と applied-writer を混ぜない**。
+
+## ラベル
+
+- **[Sx]** — 収集ソースに根拠がある事実のみ
+- **[AP]** — 応用・所感・手順（新事実を装わない）
+
+## 量産上限
+
+`applied_production.max_applied_drafts_per_day`（既定 5）

@@ -1,7 +1,7 @@
 # 信頼ソースの許可リスト（監査・収集の正本）
 # 更新時は auditor と collector の description を見直す
-version: 1
-updated: 2026-12-27
+version: 2
+updated: 2026-12-31
 
 tiers:
   primary:
@@ -12,16 +12,62 @@ tiers:
       - github.blog
       - openai.com
       - anthropic.com
+      - blog.google
   secondary:
-    description: 実績ある技術メディア（動向の文脈付け用・単独では断定しない）
+    description: 実績ある技術メディア・国内プラットフォーム・中国系／MS DevBlogs（動向の文脈用・単独では断定しない）
     domains:
       - infoq.com
       - arstechnica.com
+      - zenn.dev
+      - note.com
+      - github.com
+      - devblogs.microsoft.com
+      - microsoft.com
+      - deepseek.com
+      - zhipuai.cn
+      - kimi.com
+      - moonshot.cn
+      - volcengine.com
+      - cloud.tencent.com
+      - baidu.com
+      - yiyan.baidu.com
+      - alibabacloud.com
+      - aliyun.com
+      - qwenlm.github.io
+
   excluded:
     description: 収集しない／記事に単独根拠にしない
     patterns:
       - "*-spam-*"
       - unknown-domains-without-human-approval
 
-rss_and_endpoints: []
-# 例: - url: https://... feed: rss id: official-cursor-changelog
+# scripts/collect.py（収集のみ）が参照する RSS／Atom
+rss_and_endpoints:
+  - id: github-blog
+    url: https://github.blog/feed/
+    tier: primary
+    lang: en
+  - id: openai-blog
+    url: https://openai.com/blog/rss.xml
+    tier: primary
+    lang: en
+  - id: anthropic-news
+    url: https://www.anthropic.com/news/rss
+    tier: primary
+    lang: en
+  - id: google-ai-blog
+    url: https://blog.google/technology/ai/rss/
+    tier: primary
+    lang: en
+  - id: microsoft-devblogs-ai
+    url: https://devblogs.microsoft.com/ai/feed
+    tier: secondary
+    lang: en
+  - id: ars-technica-tech
+    url: https://feeds.arstechnica.com/arstechnica/technology-lab
+    tier: secondary
+    lang: en
+  - id: qwen-blog
+    url: https://qwenlm.github.io/blog/index.xml
+    tier: secondary
+    lang: en

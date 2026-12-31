@@ -1,0 +1,156 @@
+{
+  "date": "2026-12-27",
+  "draft_path": "drafts/2026-12-27-note-free-draft.md",
+  "trusted_count": 16,
+  "url_count": 18,
+  "ok_count": 18,
+  "fail_count": 0,
+  "skipped": false,
+  "all_ok": true,
+  "results": [
+    {
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/"
+    },
+    {
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/"
+    },
+    {
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/"
+    },
+    {
+      "url": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/"
+    },
+    {
+      "url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/"
+    },
+    {
+      "url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.github.com/open-source/git/highlights-from-git-2-98/"
+    },
+    {
+      "url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/"
+    },
+    {
+      "url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/"
+    },
+    {
+      "url": "https://github.com/harbor-framework/terminal-bench",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://github.com/harbor-framework/terminal-bench"
+    },
+    {
+      "url": "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/6/leaderboard",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://hub.harborframework.com/orgs/terminal-bench/datasets/terminal-bench/6/leaderboard"
+    },
+    {
+      "url": "https://openai.com/index/animating-worlds",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/animating-worlds/"
+    },
+    {
+      "url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/chatgpt-financial-services-updates/"
+    },
+    {
+      "url": "https://openai.com/index/gpt-ada-physics",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/gpt-ada-physics/"
+    },
+    {
+      "url": "https://openai.com/index/next-generation-game-development",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/next-generation-game-development/"
+    },
+    {
+      "url": "https://openai.com/index/openai-safety-cases-update",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/openai-safety-cases-update/"
+    },
+    {
+      "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/opening-an-openai-office-in-canada/"
+    },
+    {
+      "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/surprising-agent-behavior-in-eim1/"
+    },
+    {
+      "url": "https://openai.com/index/voyager",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/voyager/"
+    }
+  ],
+  "trusted_ids": {
+    "S1": "https://blog.github.com/ai-and-ml/github-copilot/qubot-season-two-how-githubs-in-house-analytics-agent-learned-to-dream/",
+    "S2": "https://blog.github.com/open-source/git/highlights-from-git-2-98/",
+    "S3": "https://blog.github.com/ai-and-ml/github-copilot/these-are-the-copilot-skills-github-employees-use-every-day/",
+    "S4": "https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/",
+    "S5": "https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/",
+    "S6": "https://blog.github.com/ai-and-ml/github-copilot/how-to-use-evals-to-make-github-copilot-more-effective/",
+    "S7": "https://blog.github.com/ai-and-ml/github-copilot/how-github-copilot-fusion-can-save-energy-on-coding-agent-tasks/",
+    "S8": "https://blog.github.com/security/update-on-the-may-2026-github-security-incident/",
+    "S9": "https://openai.com/index/animating-worlds",
+    "S10": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+    "S11": "https://openai.com/index/chatgpt-financial-services-updates",
+    "S12": "https://openai.com/index/openai-safety-cases-update",
+    "S13": "https://openai.com/index/opening-an-openai-office-in-canada",
+    "S14": "https://openai.com/index/voyager",
+    "S15": "https://openai.com/index/gpt-ada-physics",
+    "S16": "https://openai.com/index/next-generation-game-development"
+  }
+}

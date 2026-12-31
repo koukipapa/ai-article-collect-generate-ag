@@ -1,0 +1,14 @@
+---
+description: 英語ソース・日本語記事・URL掲載・翻訳ゲートを強制
+alwaysApply: true
+---
+
+# 英語ソース → 日本語記事
+
+- 収集ソースの言語は **英語が主** とする。`sources.json` に `lang` を記録する
+- 執筆前に `trend-context-analyst` の `*-trend-context.md` を writer が参照する（動向文脈は許可ソースの [Sx] のみ）
+- 公開向け本文は **日本語**。英語初稿は `*-trend-draft.md`、日本語は `*-trend-ja-draft.md`
+- 各 [Sx] について **URL を本文または直後に必ず掲載**し、末尾 **「ソース一覧（URL）」** 表を省略しない
+- 翻訳後は必ず順に: `ai-tech-specialist` → `translation-reviewer`
+- `translation-signoff` が **PASS** になるまで `plain-language-editor` と最終 `auditor` に進まない
+- 翻訳 FAIL 時は `en-ja-translator` へ差し戻し（最大2回）。その後も FAIL なら班長がユーザーへエスカレーション

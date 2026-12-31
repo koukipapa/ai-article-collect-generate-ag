@@ -7,12 +7,21 @@ alwaysApply: true
 
 技術動向記事・収集バッチに関わる作業は、この順序を守る。並列で執筆と監査を行わない。
 
-1. `news-collector` → `data/raw/YYYY-MM-DD/`
+1. `news-collector` → `data/raw/YYYY-MM-DD/`（`scripts/collect.py` を優先実行可）
 2. `source-trust-rater` → `sources-trusted.json`
-3. `trend-article-writer` → `*-draft.md`
-4. `plain-language-editor` → `*-readable.md`
-5. `auditor` → `audits/*-report.md` が **PASS**
+3. `trend-context-analyst` → `*-trend-context.md`
+4. `trend-article-writer` → `*-trend-draft.md`（英語骨子・URL付き・context 反映）
+5. `en-ja-translator` → `*-trend-ja-draft.md`
+6. `ai-tech-specialist` → `*-translation-tech-review.md`
+7. `translation-reviewer` → `*-translation-signoff.md` が **PASS**
+8. `plain-language-editor` → `*-readable.md`
+9. `editor-in-chief` → `*-editorial-integrity.md` が **PASS**
+10. `auditor` → `audits/*-report.md` が **PASS**
+11. `quality-panel-reviewer` または `scripts/quality_panel_lint.py` → `*-quality-panel.md`
+12. `third_party_context.py`（＋任意 `third-party-evidence-finder`）→ `third-party-context.md`
 
-`auditor` が FAIL のとき、3〜5 を最大 **2反復**。それでも FAIL なら公開・完成報告せず、ユーザーに HAL 一覧を渡す。
+`translation-reviewer` FAIL → 手順5〜7 を最大 **2反復**。  
+`editor-in-chief` FAIL → 手順8 を最大 **2反復**（その後も FAIL なら班長がユーザーへ）。  
+`auditor` FAIL → 手順4〜10 を最大 **2反復**（班長が翻訳か執筆かを切り分け）。
 
 メタ係（`rules-author` / `skills-curator`）は同一ターンのパイプラインに混ぜない。

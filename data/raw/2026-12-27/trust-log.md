@@ -1,0 +1,26 @@
+# trust-log 2026-12-27
+
+- KEEP primary [S1]: collector tier primary; domain blog.github.com
+- KEEP primary [S2]: collector tier primary; domain blog.github.com
+- KEEP primary [S3]: collector tier primary; domain blog.github.com
+- KEEP primary [S4]: collector tier primary; domain blog.github.com
+- KEEP primary [S5]: collector tier primary; domain blog.github.com
+- KEEP primary [S6]: collector tier primary; domain blog.github.com
+- KEEP primary [S7]: collector tier primary; domain blog.github.com
+- KEEP primary [S8]: collector tier primary; domain blog.github.com
+- KEEP primary [S9]: domain openai.com in allowlist (primary)
+- KEEP primary [S10]: domain openai.com in allowlist (primary)
+- KEEP primary [S11]: domain openai.com in allowlist (primary)
+- KEEP primary [S12]: domain openai.com in allowlist (primary)
+- KEEP primary [S13]: domain openai.com in allowlist (primary)
+- KEEP primary [S14]: domain openai.com in allowlist (primary)
+- KEEP primary [S15]: domain openai.com in allowlist (primary)
+- KEEP primary [S16]: domain openai.com in allowlist (primary)
+- KEEP context-only [S17]: secondary tier (arstechnica.com)
+- KEEP context-only [S18]: secondary tier (arstechnica.com)
+- KEEP context-only [S19]: secondary tier (arstechnica.com)
+- KEEP context-only [S20]: secondary tier (arstechnica.com)
+- KEEP context-only [S21]: secondary tier (arstechnica.com)
+- KEEP context-only [S22]: secondary tier (arstechnica.com)
+- KEEP context-only [S23]: secondary tier (arstechnica.com)
+- KEEP context-only [S24]: secondary tier (arstechnica.com)

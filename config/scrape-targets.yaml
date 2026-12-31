@@ -1,0 +1,140 @@
+# 一気通貫スクレイピング／フィード収集の正本（応用記事量産モード）
+version: 2
+updated: 2026-12-31
+
+product_mode: applied_mass_production
+description: >
+  大手AI企業HP・GitHub・Zenn・note・Microsoft DevBlogs・中国系公式（RSS＋HP一覧）を
+  許可設定の範囲で収集し、監査付きの動向記事に加え「応用記事」をバッチ生成する。
+  HTML 一覧は robots.txt を確認し、拒否されたサイトはスキップする。
+
+rate_limit:
+  delay_seconds_between_requests: 1.0
+  max_items_per_channel: 12
+  user_agent: "Mozilla/5.0 (compatible; ai-article-collect-generate-ag/2.0; +https://github.com/)"
+
+channels:
+  vendor_hp:
+    description: 大手AI・プラットフォーム公式（RSS／フィード優先。HTMLは robots 遵守時のみ拡張）
+    lang_default: en
+    tier_default: primary
+    rss:
+      - id: github-blog
+        url: https://github.blog/feed/
+      - id: openai-blog
+        url: https://openai.com/blog/rss.xml
+      - id: anthropic-news
+        url: https://www.anthropic.com/news/rss
+      - id: cursor-changelog
+        url: https://www.cursor.com/changelog/rss.xml
+        tier: primary
+      - id: google-ai-blog
+        url: https://blog.google/technology/ai/rss/
+        tier: primary
+      - id: microsoft-devblogs-ai
+        url: https://devblogs.microsoft.com/ai/feed
+        tier: secondary
+        lang: en
+      - id: ars-technica-tech
+        url: https://feeds.arstechnica.com/arstechnica/technology-lab
+        tier: secondary
+
+  github:
+    description: GitHub 公式ブログ以外（リリース Atom・トピック RSS）
+    lang_default: en
+    tier_default: secondary
+    atom:
+      - id: gh-vscode-releases
+        url: https://github.com/microsoft/vscode/releases.atom
+        note: "リリース Atom の例 — 他リポジトリを追記可"
+      - id: deepseek-v3-releases
+        url: https://github.com/deepseek-ai/DeepSeek-V3/releases.atom
+        lang: en
+    rss: []
+
+  china_ai:
+    description: >
+      中国系生成AI公式（secondary・context_only 想定）。
+      HP は listing ページからリンク抽出。SPA／robots 拒否は errors に記録。
+    lang_default: zh
+    tier_default: secondary
+    rss:
+      - id: qwen-blog
+        url: https://qwenlm.github.io/blog/index.xml
+        lang: en
+    html_listings:
+      - id: deepseek-news
+        listing_url: https://www.deepseek.com/news
+        path_contains:
+          - "/news/"
+        same_host: true
+        lang: zh
+      - id: kimi-moonshot-blog
+        listing_url: https://www.kimi.com/blog/
+        path_contains:
+          - "/blog"
+        same_host: false
+        lang: en
+        note: "Moonshot／Kimi 公式ブログ（英中混在）"
+      - id: tencent-hunyuan-docs
+        listing_url: https://cloud.tencent.com/document/product/1729
+        path_contains:
+          - "/document/product/1729"
+        same_host: true
+        lang: zh
+        note: "混元 製品ドキュメント更新（公式技術ページ）"
+      - id: volcengine-doubao-product
+        listing_url: https://www.volcengine.com/product/doubao
+        path_contains:
+          - "/product/"
+          - "/docs/"
+        same_host: true
+        lang: zh
+        note: "豆包（ByteDance Volcengine）製品・ドキュメントリンク"
+      - id: baidu-yiyan-portal
+        listing_url: https://yiyan.baidu.com/
+        path_contains:
+          - "yiyan"
+          - "/blog"
+          - "/news"
+        same_host: true
+        lang: zh
+        note: "文心一言ポータル（取得できる静的リンクのみ）"
+
+  zenn:
+    description: Zenn 公開フィード（タグ／トピック／ユーザー）
+    lang_default: ja
+    tier_default: secondary
+    rss:
+      - id: zenn-topics-ai
+        url: https://zenn.dev/topics/ai/feed
+      - id: zenn-feed-global
+        url: https://zenn.dev/feed
+
+  note:
+    description: note 公開プロフィール RSS（設定したアカウントのみ）
+    lang_default: ja
+    tier_default: secondary
+  # profiles は note_profiles で展開
+
+note_profiles:
+  - id: echo_tonari2026
+    rss: https://note.com/echo_tonari2026/rss
+    purpose: "自シリーズとの差分・応用の重複回避"
+
+applied_production:
+  max_applied_drafts_per_day: 5
+  output_subdir: applied
+  article_kinds:
+    - id: trend_ja
+      label: "動向（ソース拘束・従来パイプライン）"
+    - id: applied_ja
+      label: "応用（How-to・所感・実装メモ。事実は [Sx]、応用は [AP] ラベル）"
+    - id: note_ready
+      label: "note 公開候補（応用＋CTA）"
+  batch_topics_from:
+    - vendor_hp
+    - github
+    - china_ai
+    - zenn
+    - note

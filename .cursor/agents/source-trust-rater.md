@@ -14,3 +14,4 @@ readonly: true
 ## ルール
 - primary が0件 → **執筆に進まない** と班長に報告
 - tier を推測で昇格しない
+- `china_ai` チャンネル・MS DevBlogs 等 **secondary** は `context_only`。**動向記事の [Sx] 一次根拠は primary のみ**（中国系 HP は文脈・応用題材・混同防止に使う）
