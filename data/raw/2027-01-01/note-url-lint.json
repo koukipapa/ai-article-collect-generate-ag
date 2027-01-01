@@ -1,0 +1,302 @@
+{
+  "date": "2027-01-01",
+  "draft_path": "drafts/2027-01-01-note-free-draft.md",
+  "trusted_count": 36,
+  "url_count": 36,
+  "ok_count": 36,
+  "fail_count": 0,
+  "skipped": false,
+  "all_ok": true,
+  "results": [
+    {
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/technology/ai/ai-science-research-december-2026/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/technology/ai/ai-science-research-december-2026/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/technology/ai/google-announcements-recap-2026/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/technology/ai/google-announcements-recap-2026/"
+    },
+    {
+      "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/"
+    },
+    {
+      "url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/"
+    },
+    {
+      "url": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027/",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027/"
+    },
+    {
+      "url": "https://cursor.com/changelog/08-19-26",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/08-19-26"
+    },
+    {
+      "url": "https://cursor.com/changelog/agent-sdk",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/agent-sdk"
+    },
+    {
+      "url": "https://cursor.com/changelog/build-live-apps",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/build-live-apps"
+    },
+    {
+      "url": "https://cursor.com/changelog/cloud-agent-canvases-and-environments",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/cloud-agent-canvases-and-environments"
+    },
+    {
+      "url": "https://cursor.com/changelog/multiplayer-slack",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/multiplayer-slack"
+    },
+    {
+      "url": "https://cursor.com/changelog/origin-app-marketplace",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/origin-app-marketplace"
+    },
+    {
+      "url": "https://cursor.com/changelog/projects",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/projects"
+    },
+    {
+      "url": "https://cursor.com/changelog/remote-control-local-agents",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/remote-control-local-agents"
+    },
+    {
+      "url": "https://cursor.com/changelog/rollouts-and-security-reviewer",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/rollouts-and-security-reviewer"
+    },
+    {
+      "url": "https://cursor.com/changelog/self-hosted-machines",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/self-hosted-machines"
+    },
+    {
+      "url": "https://cursor.com/changelog/start-from-scratch",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/start-from-scratch"
+    },
+    {
+      "url": "https://cursor.com/changelog/voice-chat",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://cursor.com/changelog/voice-chat"
+    },
+    {
+      "url": "https://openai.com/business/customer-stories/hebbia-gpt-6-3-astra",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/business/customer-stories/hebbia-gpt-6-3-astra/"
+    },
+    {
+      "url": "https://openai.com/index/animating-worlds",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/animating-worlds/"
+    },
+    {
+      "url": "https://openai.com/index/chatgpt-financial-services-updates",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/chatgpt-financial-services-updates/"
+    },
+    {
+      "url": "https://openai.com/index/gpt-ada-physics",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/gpt-ada-physics/"
+    },
+    {
+      "url": "https://openai.com/index/how-we-built-intelligent-ui",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/how-we-built-intelligent-ui/"
+    },
+    {
+      "url": "https://openai.com/index/human-oversight-of-ai-research",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/human-oversight-of-ai-research/"
+    },
+    {
+      "url": "https://openai.com/index/introducing-gpt-6-2-cyber",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/introducing-gpt-6-2-cyber/"
+    },
+    {
+      "url": "https://openai.com/index/next-generation-game-development",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/next-generation-game-development/"
+    },
+    {
+      "url": "https://openai.com/index/openai-safety-cases-update",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/openai-safety-cases-update/"
+    },
+    {
+      "url": "https://openai.com/index/opening-an-openai-office-in-canada",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/opening-an-openai-office-in-canada/"
+    },
+    {
+      "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/surprising-agent-behavior-in-eim1/"
+    },
+    {
+      "url": "https://openai.com/index/voyager",
+      "ok": true,
+      "status": 200,
+      "method": "HEAD",
+      "final_url": "https://openai.com/index/voyager/"
+    }
+  ],
+  "trusted_ids": {
+    "S11": "https://openai.com/index/animating-worlds",
+    "S12": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+    "S13": "https://openai.com/index/chatgpt-financial-services-updates",
+    "S14": "https://openai.com/index/openai-safety-cases-update",
+    "S15": "https://openai.com/index/opening-an-openai-office-in-canada",
+    "S16": "https://openai.com/index/voyager",
+    "S17": "https://openai.com/index/gpt-ada-physics",
+    "S18": "https://openai.com/index/next-generation-game-development",
+    "S19": "https://openai.com/business/customer-stories/hebbia-gpt-6-3-astra",
+    "S20": "https://openai.com/index/introducing-gpt-6-2-cyber",
+    "S21": "https://openai.com/index/human-oversight-of-ai-research",
+    "S22": "https://openai.com/index/how-we-built-intelligent-ui",
+    "S23": "https://cursor.com/changelog/multiplayer-slack",
+    "S24": "https://cursor.com/changelog/voice-chat",
+    "S25": "https://cursor.com/changelog/build-live-apps",
+    "S26": "https://cursor.com/changelog/agent-sdk",
+    "S27": "https://cursor.com/changelog/cloud-agent-canvases-and-environments",
+    "S28": "https://cursor.com/changelog/origin-app-marketplace",
+    "S29": "https://cursor.com/changelog/remote-control-local-agents",
+    "S30": "https://cursor.com/changelog/rollouts-and-security-reviewer",
+    "S31": "https://cursor.com/changelog/projects",
+    "S32": "https://cursor.com/changelog/self-hosted-machines",
+    "S33": "https://cursor.com/changelog/start-from-scratch",
+    "S34": "https://cursor.com/changelog/08-19-26",
+    "S35": "https://blog.google/innovation-and-ai/technology/ai/google-announcements-recap-2026/",
+    "S36": "https://blog.google/innovation-and-ai/technology/ai/google-ai-updates-december-2026/",
+    "S37": "https://blog.google/products-and-platforms/products/search/new-years-resolutions-tips-2027/",
+    "S38": "https://blog.google/innovation-and-ai/technology/ai/google-ai-tips-2026/",
+    "S39": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/",
+    "S40": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+    "S41": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/",
+    "S42": "https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026/",
+    "S43": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+    "S44": "https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/",
+    "S45": "https://blog.google/innovation-and-ai/models-and-research/google-deepmind/gemini-4-accelerating-science/",
+    "S46": "https://blog.google/innovation-and-ai/technology/ai/ai-science-research-december-2026/"
+  }
+}

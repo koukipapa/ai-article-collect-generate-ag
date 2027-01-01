@@ -1,0 +1,18 @@
+# note metrics calc inputs — 2027-01-01
+# 数値を入れたら: python scripts/note_metrics_calc.py --date 2027-01-01
+
+period_7d:
+  pv: 0
+  skills: 0
+  comments: 0
+  purchases: 0
+  follow_delta: 0
+  price_yen: 0
+
+period_30d:
+  pv: 0
+  skills: 0
+  comments: 0
+  purchases: 0
+  follow_delta: 0
+  price_yen: 0

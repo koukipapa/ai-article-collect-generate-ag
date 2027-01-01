@@ -1,0 +1,14 @@
+{
+  "date": "2027-01-01",
+  "generated_at": "2027-01-01T13:58:59.438818+00:00",
+  "gates_ok": true,
+  "gate_errors": [],
+  "title": "OpenAI の12月投稿をわかりやすく：Voyager／GPT-Ada、創作・科学・統制・金融（2027-01-01）",
+  "assets": {
+    "drafts/2027-01-01-note-series.md": "drafts/2027-01-01-note-series.md",
+    "drafts/2027-01-01-note-competitor-brief.md": "drafts/2027-01-01-note-competitor-brief.md",
+    "drafts/2027-01-01-note-free-outline.md": "drafts/2027-01-01-note-free-outline.md",
+    "drafts/2027-01-01-note-metrics-template.md": "drafts/2027-01-01-note-metrics-template.md",
+    "drafts/2027-01-01-note-metrics-input.yaml": "drafts/2027-01-01-note-metrics-input.yaml"
+  }
+}

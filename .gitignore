@@ -6,12 +6,17 @@ data/raw/*
 !data/raw/.gitkeep
 !data/raw/2026-12-27/
 !data/raw/2026-12-27/**
+!data/raw/2027-01-01/
+!data/raw/2027-01-01/**
 drafts/*
 !drafts/.gitkeep
 !drafts/2026-12-27-*
+!drafts/2027-01-01-*
 audits/*
 !audits/.gitkeep
 !audits/2026-12-27-report.md
+!audits/2027-01-01-report.md
+desktop-app/Contents/Resources/project-root
 node_modules/
 .venv/
 .playwright-browsers/

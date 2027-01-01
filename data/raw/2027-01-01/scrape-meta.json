@@ -1,0 +1,42 @@
+{
+  "channel_counts": {
+    "china_ai": 36,
+    "github": 11,
+    "note": 12,
+    "vendor_hp": 58,
+    "zenn": 24
+  },
+  "errors": [
+    {
+      "channel": "vendor_hp",
+      "feed_id": "anthropic-news",
+      "feed_url": "https://www.anthropic.com/news/rss",
+      "error": "HTTP Error 404: Not Found"
+    }
+  ],
+  "applied_production": {
+    "max_applied_drafts_per_day": 5,
+    "output_subdir": "applied",
+    "article_kinds": [
+      {
+        "id": "trend_ja",
+        "label": "動向（ソース拘束・従来パイプライン）"
+      },
+      {
+        "id": "applied_ja",
+        "label": "応用（How-to・所感・実装メモ。事実は [Sx]、応用は [AP] ラベル）"
+      },
+      {
+        "id": "note_ready",
+        "label": "note 公開候補（応用＋CTA）"
+      }
+    ],
+    "batch_topics_from": [
+      "vendor_hp",
+      "github",
+      "china_ai",
+      "zenn",
+      "note"
+    ]
+  }
+}
