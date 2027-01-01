@@ -10,6 +10,17 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 
 SID_TAG = re.compile(r"\[S(\d+)\]")
+READER_CITE = re.compile(r"\[(\d+)\]")
+SECTION_LINK = re.compile(r"^\[[^\]]+\]\((https?://[^)]+)\)\s*$", re.MULTILINE)
+SOURCE_ROW = re.compile(
+    r"^\|\s*\[(\d+)\]\s*\|.+?\|\s*(https?://\S+)\s*\|",
+    re.MULTILINE,
+)
+MISPLACED_AFTER_LINK = re.compile(
+    r"(\]\(https://[^)]+surprising-agent-behavior-in-eim1\))\s+「目標ドリフト」[^。\n]*\[(\d+)\]。?\s*",
+    re.IGNORECASE,
+)
+EDITOR_MARK = "**編集部の整理**"
 
 
 def _guard_config() -> list[dict[str, Any]]:
@@ -44,6 +55,21 @@ def _remap_sids(sentence: str, sid_to_reader: dict[str, str]) -> str:
     return SID_TAG.sub(repl, sentence)
 
 
+def _cite_from_section_url(sec_body: str, draft: str) -> str | None:
+    lm = SECTION_LINK.search(sec_body)
+    if not lm:
+        return None
+    url = lm.group(1).rstrip("/")
+    for m in SOURCE_ROW.finditer(draft):
+        if m.group(2).rstrip("/") == url:
+            return m.group(1)
+    return None
+
+
+def _force_cite_on_sentence(sentence: str, cite: str) -> str:
+    return READER_CITE.sub(f"[{cite}]", sentence)
+
+
 def _sentence_from_readable(
     readable: str, phrase: str, heading_hint: str, sid_to_reader: dict[str, str]
 ) -> str | None:
@@ -57,17 +83,46 @@ def _sentence_from_readable(
             sent = re.sub(r"^-\s*", "", line).strip()
             return _remap_sids(sent, sid_to_reader)
     for para in re.split(r"\n\n+", body):
-        if phrase in para:
+        if phrase in para and not para.strip().startswith("["):
             sent = " ".join(para.replace("\n", " ").split())
             return _remap_sids(sent, sid_to_reader)
     return None
+
+
+def fix_misplaced_snippet_after_link(draft: str) -> tuple[str, bool]:
+    """リンク行直後に誤挿入された復元文を除去。"""
+    new, n = MISPLACED_AFTER_LINK.subn(r"\1\n\n", draft)
+    return new, n > 0
+
+
+def _insert_before_editorial(sec_body: str, sentence: str) -> str:
+    """追記は **編集部の整理** の直前、本文最終段落の末尾へ。"""
+    if EDITOR_MARK not in sec_body:
+        return sec_body.rstrip() + "\n\n" + sentence + "\n"
+    head, tail = sec_body.split(EDITOR_MARK, 1)
+    head = head.rstrip()
+    if sentence.strip() in head:
+        return sec_body
+    # リンク行だけのブロックの後は本文段落を探す
+    blocks = re.split(r"\n\n+", head)
+    prose_idx = len(blocks) - 1
+    for i, b in enumerate(blocks):
+        if b.strip().startswith("**") or b.strip().startswith("["):
+            continue
+        if "**EIM-1**" in b or "**GPT-" in b or len(b) > 80:
+            prose_idx = i
+    blocks[prose_idx] = blocks[prose_idx].rstrip() + " " + sentence.strip()
+    return "\n\n".join(blocks) + "\n\n" + EDITOR_MARK + tail
 
 
 def patch_required_snippets(
     draft: str, date: str, sid_to_reader: dict[str, str]
 ) -> tuple[str, dict]:
     """必須フレーズが節から消えていたら readable から1文だけ差し戻す。"""
-    meta: dict = {"restored": []}
+    meta: dict = {"restored": [], "fixed_misplaced": False}
+    draft, fixed = fix_misplaced_snippet_after_link(draft)
+    meta["fixed_misplaced"] = fixed
+
     readable_path = ROOT / f"drafts/{date}-readable.md"
     if not readable_path.is_file():
         return draft, meta
@@ -90,21 +145,19 @@ def patch_required_snippets(
             if phrase in sec_body:
                 continue
             cand = _sentence_from_readable(readable, phrase, heading, sid_to_reader)
-            if cand and cand not in sec_body:
+            if cand:
                 sent = cand
                 hit_phrase = phrase
                 break
-        if not sent or sent in draft:
+        if not sent:
             continue
-        # 節の先頭段落末尾へ1文だけ差し込み（節末に孤立させない）
-        paras = [p for p in re.split(r"\n\n+", sec_body) if p.strip()]
-        if not paras:
-            continue
-        first = paras[0].rstrip()
-        merged_first = f"{first} {sent}"
-        new_sec_body = sec_body.replace(first, merged_first, 1)
+        cite = str(rule.get("force_reader_cite") or "") or _cite_from_section_url(sec_body, draft)
+        if cite:
+            sent = _force_cite_on_sentence(sent, cite)
+        new_sec_body = _insert_before_editorial(sec_body, sent)
         draft = draft[:start] + new_sec_body + draft[end:]
         meta["restored"].append(f"{heading}:{hit_phrase}")
+
     return draft, meta
 
 

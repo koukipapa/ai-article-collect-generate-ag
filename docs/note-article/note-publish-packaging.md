@@ -50,6 +50,7 @@
 | 冒頭が硬い | `note_reader_ux` + リード1行ナビ |
 | 「ひとことで」とリード段落が同趣旨で二重 | `trim_duplicate_agent_lead` + `trim_duplicate_scope_line` |
 | 推敲で節・表行が消える | `note_content_guard.py`（スナップショット警告＋必須フレーズ復元） |
+| 復元文がリンク行直後に誤挿入・誤 [n] | `note_content_guard`: **編集部の整理** 直前へ挿入 + `force_reader_cite` |
 | 横断ベンチ表の転記漏れ | `note_bench_sync.py`（readable 正本から行追記） |
 | 用語補足の重複・抜け | `config/note-reader-ux.yaml` 初出1回ルール + `note_desk_lint` LEAD/BENCH |
 | 有料CTAが弱い | チェック例チラ見せ（`note-reader-ux.yaml`） |

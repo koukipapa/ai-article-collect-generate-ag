@@ -2,6 +2,7 @@
 
 section_snippets:
   - section_heading_contains: "EIM-1"
+    force_reader_cite: "6"
     must_phrases:
       - "目標ドリフト"
       - "社員の励まし"

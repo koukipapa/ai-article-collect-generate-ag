@@ -61,6 +61,11 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
         re.compile(r"\[Sx\]"),
         "内部表記 [Sx] が残っています — note_desk_polish.py を実行",
     ),
+    (
+        "GUARD-01",
+        re.compile(r"\]\(https?://[^)]+\)\s+「"),
+        "一次リンク行の直後に本文が誤結合 — note_content_guard / desk polish を再実行",
+    ),
 ]
 
 
