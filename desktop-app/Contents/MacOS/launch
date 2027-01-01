@@ -4,8 +4,12 @@ set -euo pipefail
 
 export PATH="/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin:${PATH:-}"
 
-APP_RESOURCES="$(cd "$(dirname "$0")/../Resources" && pwd)"
+LAUNCH_DIR="$(cd "$(dirname "$0")" && pwd)"
+APP_RESOURCES="$(cd "$LAUNCH_DIR/../Resources" && pwd)"
 PROJECT_ROOT="$(tr -d '\r\n' <"$APP_RESOURCES/project-root" 2>/dev/null || true)"
+if [[ -z "$PROJECT_ROOT" || ! -d "$PROJECT_ROOT" ]]; then
+  PROJECT_ROOT="$(cd "$LAUNCH_DIR/../../.." && pwd)"
+fi
 
 log() {
   echo "$(date '+%Y-%m-%d %H:%M:%S') $*" >>"${LOG:-/tmp/ai-article-app-launch.log}"
@@ -38,6 +42,11 @@ open_browser() {
   /usr/bin/open "http://127.0.0.1:${port}/"
 }
 
+server_http_ok() {
+  local port="${1:-8765}"
+  /usr/bin/curl -sf --max-time 2 "http://127.0.0.1:${port}/api/meta" >/dev/null 2>&1
+}
+
 server_alive() {
   local py="$1"
   if [[ ! -f "$RUNTIME_JSON" ]]; then
@@ -45,11 +54,17 @@ server_alive() {
   fi
   local pid port
   pid="$("$py" -c "import json, pathlib; d=json.loads(pathlib.Path('${RUNTIME_JSON}').read_text()); print(d.get('pid',''))" 2>/dev/null || true)"
-  port="$("$py" -c "import json, pathlib; d=json.loads(pathlib.Path('${RUNTIME_JSON}').read_text()); print(d.get('port',''))" 2>/dev/null || true)"
+  port="$("$py" -c "import json, pathlib; d=json.loads(pathlib.Path('${RUNTIME_JSON}').read_text()); print(d.get('port','8765'))" 2>/dev/null || true)"
   if [[ -n "$pid" ]] && kill -0 "$pid" 2>/dev/null; then
-    echo "$port"
-    return 0
+    if server_http_ok "$port"; then
+      echo "$port"
+      return 0
+    fi
+    log "pid $pid alive but HTTP failed on port=$port — restarting"
+    stop_stale_server "$py"
+    return 1
   fi
+  rm -f "$RUNTIME_JSON"
   return 1
 }
 
@@ -89,7 +104,10 @@ log "launch start PY=$PY PROJECT=$PROJECT_ROOT"
 if existing_port="$(server_alive "$PY")"; then
   want_ver="$(expected_ui_version)"
   got_ver="$(server_ui_version "$existing_port")"
-  if [[ -n "$want_ver" && "$got_ver" -lt "$want_ver" ]]; then
+  if [[ -z "$got_ver" || "$got_ver" == "0" ]]; then
+    log "HTTP meta unavailable on port=$existing_port — restarting"
+    stop_stale_server "$PY"
+  elif [[ -n "$want_ver" && "$got_ver" -lt "$want_ver" ]]; then
     log "stale server ui=$got_ver want=$want_ver — restarting"
     stop_stale_server "$PY"
   else

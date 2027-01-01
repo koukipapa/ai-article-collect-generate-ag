@@ -14,6 +14,8 @@ if [[ ! -d "$TEMPLATE/Contents/MacOS" ]]; then
   echo "desktop-app template missing."
   exit 1
 fi
+mkdir -p "$TEMPLATE/Contents/Resources"
+printf '%s\n' "$REPO_ROOT" >"$TEMPLATE/Contents/Resources/project-root"
 
 echo "==> Python venv + requirements"
 if [[ ! -x "$REPO_ROOT/.venv/bin/python3" ]]; then
@@ -86,12 +88,36 @@ cat >"$README" <<EOF
 【停止】$REPO_ROOT/scripts/stop-prototype.sh
 EOF
 
+LAUNCHER_CMD="$DESKTOP/AI記事収集生成AGを開く.command"
+cat >"$LAUNCHER_CMD" <<EOF
+#!/bin/bash
+# デスクトップの .app が見つけにくいとき用（ダブルクリックでブラウザが開きます）
+cd "\$(cd "\$(dirname "\$0")" && pwd)" || exit 1
+APP="\$PWD/$APP_NAME"
+if [[ ! -d "\$APP" ]]; then
+  APP="\${HOME}/Applications/$APP_NAME"
+fi
+if [[ ! -d "\$APP" ]]; then
+  osascript -e 'display alert "AI記事収集生成AG" message "アプリが見つかりません。ターミナルで install-desktop-app.sh を実行してください。"'
+  exit 1
+fi
+exec "\$APP/Contents/MacOS/launch"
+EOF
+chmod +x "$LAUNCHER_CMD"
+
+# Finder でインストール先を選択表示（ファイルが多いデスクトップでも目視できるように）
+if [[ -d "$TARGET" ]]; then
+  /usr/bin/open -R "$TARGET" 2>/dev/null || true
+  /usr/bin/osascript -e 'tell application "Finder" to activate' 2>/dev/null || true
+fi
+
 echo ""
 echo "Done. Installed:"
 echo "  Desktop: $TARGET"
+echo "  Launcher (目立つ): $LAUNCHER_CMD"
 echo "  Applications: $APP_COPY"
 echo "  Readme: $README"
-echo "Double-click the .app on Desktop to launch."
+echo "Double-click the .app OR 「AI記事収集生成AGを開く.command」 on Desktop."
 echo "Optional auto pipeline: cp config/env.example .env and set CURSOR_API_KEY"
 echo "Log: $REPO_ROOT/.prototype/server.log"
 echo "Stop: $REPO_ROOT/scripts/stop-prototype.sh"

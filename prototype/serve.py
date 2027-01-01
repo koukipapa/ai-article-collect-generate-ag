@@ -97,7 +97,7 @@ NOTE_STEPS = [
     },
 ]
 
-UI_VERSION = 49
+UI_VERSION = 51
 
 try:
     from pipeline_job import read_job as _read_job
@@ -430,10 +430,14 @@ def pipeline_status(date_str: str) -> dict:
         note_manuscript["post_ready"] = False
         note_manuscript["exists"] = False
         free_ms["post_ready"] = False
+    stale_artifacts = any(
+        f.get("exists") and not f.get("counts_now") for s in steps_out + note_steps_out for f in s["files"]
+    )
     return {
         "service": "ai-article-ag-prototype",
         "ui_version": UI_VERSION,
         "ui_session": session,
+        "ui_stale_artifacts": stale_artifacts,
         "note_track": True,
         "launcher_hint": "デスクトップの AI記事収集生成AG.app がサーバーを起動し、この画面を開きます（単体の別ウィンドウアプリではありません）。",
         "today_jst": jst_now,

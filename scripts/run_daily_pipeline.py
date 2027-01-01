@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -77,6 +78,7 @@ def main() -> None:
         "state": "running",
         "phase": "init",
         "log": "",
+        "pid": os.getpid(),
         "auto_cursor": not args.skip_cursor,
         "mode": "end-to-end" if e2e else ("full-refresh" if args.use_scrape else "pipeline"),
         "with_applied": args.with_applied,
@@ -283,13 +285,18 @@ def main() -> None:
     job["state"] = "done"
     job["phase"] = "complete"
     if e2e:
+        import time
+
         from ui_session import write_session
 
+        run_ts = read_session_run_ts()
+        if run_ts is None:
+            run_ts = time.time() - 30
         write_session(
             {
                 "date": date,
                 "awaiting_run": False,
-                "run_started_at": read_session_run_ts(),
+                "run_started_at": run_ts,
                 "message": "一気通貫完了。成果物は今回の実行分として表示されます。",
             }
         )

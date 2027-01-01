@@ -18,6 +18,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+try:
+    from note_reader_ux import apply_reader_ux as _apply_reader_ux
+except ImportError:
+    _apply_reader_ux = None
+
 SID_TAG = re.compile(r"\[S(\d+)\]")
 SID_RANGE = re.compile(r"\[S(\d+)\]\s*[–—-]\s*\[S(\d+)\]")
 SID_URL = re.compile(r"\[S(\d+)\]\s+(https?://\S+)")
@@ -527,6 +532,7 @@ def polish_draft(
     *,
     add_hook: bool = True,
     cite_order: CiteOrder = "appearance",
+    reader_ux: bool = True,
 ) -> tuple[str, dict]:
     steps: dict = {"cite_order": cite_order}
     mapping = build_mapping(text, date)
@@ -550,6 +556,9 @@ def polish_draft(
     body = fix_source_span_line(body)
     if add_hook:
         body = add_lead_hook_if_missing(body)
+    if reader_ux and _apply_reader_ux:
+        body, ux_steps = _apply_reader_ux(body, date=date)
+        steps["reader_ux"] = ux_steps
     return body, steps
 
 
@@ -585,6 +594,7 @@ def main() -> int:
     ap.add_argument("--date", required=True)
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--no-hook", action="store_true")
+    ap.add_argument("--no-reader-ux", action="store_true")
     ap.add_argument(
         "--cite-order",
         choices=("appearance", "pubdate", "keep"),
@@ -602,6 +612,7 @@ def main() -> int:
         args.date,
         add_hook=not args.no_hook,
         cite_order=args.cite_order,
+        reader_ux=not args.no_reader_ux,
     )
     write_report(args.date, steps, path)
     if args.dry_run:

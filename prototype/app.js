@@ -212,6 +212,14 @@ function updateE2eNextBanner(job, status) {
     e2eNextBanner.classList.add("e2e-next-banner--warn");
     if (e2eNextTitle) e2eNextTitle.textContent = "一気通貫が途中で止まりました";
     items.push("下の<strong>実行ログ</strong>の最後のエラーを確認", "必要なら「状態を更新」してから再実行");
+  } else if (job?.state === "interrupted") {
+    e2eNextBanner.classList.remove("hidden");
+    e2eNextBanner.classList.add("e2e-next-banner--warn");
+    if (e2eNextTitle) e2eNextTitle.textContent = "一気通貫が中断されました（偽の「実行中」ではありません）";
+    items.push(
+      job.error || "サーバー再起動などで処理が止まった可能性があります",
+      "<strong>一気通貫</strong> をもう一度押して続行してください"
+    );
   } else {
     e2eNextBanner.classList.add("hidden");
     e2eNextList.innerHTML = "";
@@ -316,6 +324,9 @@ function statusTag(state, step) {
     return '<span class="step-status running">今回済</span>';
   }
   if (state === "done") return '<span class="step-status done">完了</span>';
+  if (state === "pending" && lastTerminalJob?.state === "interrupted") {
+    return '<span class="step-status interrupted">中断</span>';
+  }
   if (state === "pending" && lastStatus?.ui_session?.awaiting_run) {
     return '<span class="step-status next">未着手</span>';
   }
@@ -1095,9 +1106,10 @@ function renderNoteFlow(noteSteps, gate, status) {
               : f.exists && verdict === "PASS"
                 ? "（PASS）"
                 : "";
-          return `<div class="note-file ${f.exists ? "ok" : ""} ${verdict === "FAIL" ? "warn" : ""}">${
-            f.exists ? "✓" : "○"
-          } <code>${f.path}</code> ${extra}</div>`;
+          const counts = f.counts_now ?? f.exists;
+          return `<div class="note-file ${counts ? "ok" : f.exists ? "stale" : ""} ${verdict === "FAIL" ? "warn" : ""}">${
+            fileExistMark(f)
+          } <code>${f.path}</code>${fileStaleHint(f)} ${extra}</div>`;
         })
         .join("");
     }
@@ -1160,6 +1172,16 @@ function renderCollectedSourcesBlock(collected, stepComplete) {
     </details>`;
 }
 
+function fileExistMark(f) {
+  if (f.counts_now) return "✓";
+  if (f.exists) return "△";
+  return "○";
+}
+
+function fileStaleHint(f) {
+  return f.exists && !f.counts_now ? ' <span class="file-stale-hint">（前回残存・今回未カウント）</span>' : "";
+}
+
 function renderPipelineSteps(container, steps, runningId, collectedSources) {
   if (!container || !steps?.length) return;
   const nextId = runningId ? null : firstIncompleteStep(steps)?.id;
@@ -1188,7 +1210,9 @@ function renderPipelineSteps(container, steps, runningId, collectedSources) {
       <div class="dot ${dotClass}">${s.id}</div>
       <div class="step-body ${bodyClass}">
         <h3>${s.label} <code>${s.agent}</code>${statusTag(state, s)}</h3>
-        <div class="files">${s.files.map((f) => (f.exists ? "✓" : "○") + " " + f.path).join("<br>")}</div>
+        <div class="files">${s.files
+          .map((f) => fileExistMark(f) + " " + f.path + fileStaleHint(f))
+          .join("<br>")}</div>
         ${step12Hint}
         ${sourcesBlock}
         ${trustBlock}
@@ -1250,11 +1274,16 @@ function render(data) {
   updateRecommendedDateUi(data);
   if (sessionHintEl) {
     const msg = data.ui_session?.message;
-    sessionHintEl.textContent = data.ui_session?.awaiting_run
+    let text = data.ui_session?.awaiting_run
       ? msg || "未着手 — 一気通貫で今回の調査・生成を開始してください。"
       : data.ui_session?.run_started_at
         ? "今回の実行分を表示中"
         : "";
+    if (data.ui_stale_artifacts && data.ui_session?.awaiting_run) {
+      text +=
+        " ディスクに前回のファイルが残っています（行頭 △ ＝ 今回の実行には含めません）。退避する場合は「状態を更新」を使ってください。";
+    }
+    sessionHintEl.textContent = text;
   }
   if (appliedCountEl && data.applied) {
     const a = data.applied;
@@ -1755,7 +1784,12 @@ async function fetchAutomation() {
 
 function syncPipelineJobFromApi(job) {
   activePipelineJob = job?.state === "running" ? job : null;
-  if (job?.state === "done" || job?.state === "failed" || job?.state === "needs_api_key") {
+  if (
+    job?.state === "done" ||
+    job?.state === "failed" ||
+    job?.state === "interrupted" ||
+    job?.state === "needs_api_key"
+  ) {
     lastTerminalJob = job;
   }
   updateE2eNextBanner(job, lastStatus);
@@ -1795,9 +1829,12 @@ function syncPipelineJobFromApi(job) {
     setBtnRunning(fullRefreshRunBtn, false, FULL_REFRESH_LABEL, FULL_REFRESH_LABEL);
     return "terminal";
   }
-  if (job?.state === "done" || job?.state === "failed") {
+  if (job?.state === "done" || job?.state === "failed" || job?.state === "interrupted") {
     setActivity(false);
-    if (job?.state === "done" && job.note_ready) {
+    if (job?.state === "interrupted") {
+      logEl.textContent = (job.error || "一気通貫が中断されました。") + "\n\nもう一度「一気通貫」を実行してください。";
+      logEl.classList.add("active", "error");
+    } else if (job?.state === "done" && job.note_ready) {
       logEl.textContent =
         (job.log ? job.log.slice(-3500) + "\n\n" : "") +
         "✓ 一気通貫完了: 記事監査 PASS ＋ note 15/16 PASS。下の「全文コピー」→ note.com に貼ってください。";
@@ -1877,7 +1914,6 @@ pipelineRunBtn?.addEventListener("click", () =>
       setConnBadge(true, data.ui_version);
       dateInput.value = data.today_jst || data.date || "";
       await fetchAutomation();
-      await resetUiSession({ archive: false });
       const jr = await fetch("/api/pipeline/job");
       const job = await jr.json();
       syncPipelineJobFromApi(job);

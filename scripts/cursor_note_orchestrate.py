@@ -39,7 +39,7 @@ def build_prompt(date_str: str, *, revision: bool = False) -> str:
 - `drafts/{date_str}-note-prompts.md`
 
 **⑭直後（必須・スクリプト）:** `python3 scripts/note_desk_polish.py --date {date_str}`
-→ `note_desk_lint.py` が **OK** になるまでガードレール除去・[Sx]→[1]変換を確認（FAIL なら ⑭ で直す）。
+→ `note_desk_lint.py` が **OK** になるまでガードレール除去・[Sx]→[1]変換・読者UX（リード軽化・有料CTA抜粋・用語補足）を確認（FAIL なら ⑭ で直す）。
 
 **⑮a note-readability-checker**（RR-PKG・packaging 観点。本文は編集しない）
 出力: `drafts/{date_str}-note-readability-review.md` に **Verdict: PASS** または FAIL

@@ -36,6 +36,11 @@ def archive_for_date(date_str: str) -> dict:
         shutil.move(str(audit), str(dest / audit.name))
         moved.append(f"audits/{audit.name}")
 
+    raw_dir = ROOT / "data" / "raw" / date_str
+    if raw_dir.is_dir():
+        shutil.move(str(raw_dir), str(dest / "raw"))
+        moved.append(f"data/raw/{date_str}/")
+
     manifest = {
         "date": date_str,
         "archived_at": ts,

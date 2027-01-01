@@ -273,6 +273,11 @@ main {
   color: #c5d4ef;
 }
 
+.step-status.interrupted {
+  background: rgba(255, 183, 77, 0.15);
+  color: #ffb74d;
+}
+
 .step-status.done {
   background: rgba(61, 202, 143, 0.2);
   color: var(--ok);
@@ -289,6 +294,15 @@ main {
   margin: 0.4rem 0 0;
   font-size: 0.78rem;
   color: var(--muted);
+}
+
+.file-stale-hint {
+  color: #ffb74d;
+  font-size: 0.72rem;
+}
+
+.note-file.stale {
+  opacity: 0.85;
 }
 
 .info-panel {
