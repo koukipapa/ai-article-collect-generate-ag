@@ -64,8 +64,38 @@ RULES: list[tuple[str, re.Pattern[str], str]] = [
 ]
 
 
-def lint_text(text: str) -> list[dict]:
+def lint_text(text: str, date: str | None = None) -> list[dict]:
     hits: list[dict] = []
+    try:
+        from note_reader_ux import lint_lead_duplicates
+
+        for msg in lint_lead_duplicates(text):
+            code, _, desc = msg.partition(": ")
+            hits.append(
+                {
+                    "id": code or "LEAD-DUP",
+                    "line": 1,
+                    "hint": desc or msg,
+                    "match": msg[:80],
+                }
+            )
+    except ImportError:
+        pass
+    try:
+        from note_bench_sync import lint_cross_table_coverage
+
+        for msg in lint_cross_table_coverage(text, date):
+            code, _, desc = msg.partition(": ")
+            hits.append(
+                {
+                    "id": code or "BENCH-REG",
+                    "line": 1,
+                    "hint": desc or msg,
+                    "match": msg[:80],
+                }
+            )
+    except ImportError:
+        pass
     # ソース一覧以降は URL 表のみ — そこでも [Sx] 禁止
     for rid, pat, hint in RULES:
         for m in pat.finditer(text):
@@ -90,7 +120,7 @@ def main() -> int:
     if not path.is_file():
         print(f"MISSING {path}", file=sys.stderr)
         return 2
-    hits = lint_text(path.read_text(encoding="utf-8", errors="replace"))
+    hits = lint_text(path.read_text(encoding="utf-8", errors="replace"), date=args.date)
     if hits:
         for h in hits[:30]:
             print(f"{h['id']} L{h['line']}: {h['match']!r} — {h['hint']}")

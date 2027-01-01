@@ -16,4 +16,5 @@ node_modules/
 .venv/
 .playwright-browsers/
 .prototype/
+.prototype/note-draft-snapshots/
 __pycache__/

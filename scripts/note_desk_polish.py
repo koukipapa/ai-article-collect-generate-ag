@@ -23,6 +23,24 @@ try:
 except ImportError:
     _apply_reader_ux = None
 
+try:
+    from note_bench_sync import sync_cross_benchmark_from_readable as _sync_bench
+except ImportError:
+    _sync_bench = None
+
+try:
+    from note_content_guard import (
+        load_snapshot as _load_note_snapshot,
+        patch_required_snippets as _patch_snippets,
+        save_snapshot as _save_note_snapshot,
+        section_regression_warnings as _regression_warnings,
+    )
+except ImportError:
+    _load_note_snapshot = None
+    _patch_snippets = None
+    _save_note_snapshot = None
+    _regression_warnings = None
+
 SID_TAG = re.compile(r"\[S(\d+)\]")
 SID_RANGE = re.compile(r"\[S(\d+)\]\s*[–—-]\s*\[S(\d+)\]")
 SID_URL = re.compile(r"\[S(\d+)\]\s+(https?://\S+)")
@@ -554,11 +572,26 @@ def polish_draft(
     body = normalize_sources_table(body, mapping, url_map)
     body = rebuild_theme_table(body, date, url_map)
     body = fix_source_span_line(body)
+    if _patch_snippets:
+        body, guard_meta = _patch_snippets(body, date, mapping)
+        if guard_meta.get("restored"):
+            steps["content_guard"] = guard_meta
+    if _sync_bench:
+        body, bench_meta = _sync_bench(body, date, mapping)
+        if bench_meta.get("added"):
+            steps["bench_sync"] = bench_meta
     if add_hook:
         body = add_lead_hook_if_missing(body)
     if reader_ux and _apply_reader_ux:
         body, ux_steps = _apply_reader_ux(body, date=date)
         steps["reader_ux"] = ux_steps
+    if _load_note_snapshot and _regression_warnings and _save_note_snapshot:
+        prev = _load_note_snapshot(date)
+        if prev:
+            warns = _regression_warnings(body, prev)
+            if warns:
+                steps["regression_warnings"] = warns
+        _save_note_snapshot(date, body)
     return body, steps
 
 

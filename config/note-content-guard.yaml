@@ -1,0 +1,14 @@
+# readable → note 必須フレーズ（推敲で消えたとき desk polish が1文だけ復元）
+
+section_snippets:
+  - section_heading_contains: "EIM-1"
+    must_phrases:
+      - "目標ドリフト"
+      - "社員の励まし"
+  - section_heading_contains: "物理学"
+    must_phrases:
+      - "M 理論"
+      - "標準モデル"
+  - section_heading_contains: "セーフティケース"
+    must_phrases:
+      - "Navier"

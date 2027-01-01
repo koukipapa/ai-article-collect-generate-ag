@@ -13,6 +13,7 @@ THEME_TABLE_MARKER = "| テーマ | 出典 |"
 INTUITION_MARK = "**ひとことで**"
 PAID_PREVIEW_MARK = "有料回で扱うチェック例"
 LEAD_COMPRESS_MARK = "詳しい採用範囲・検証の限界"
+SCOPE_LINE = "採用範囲・検証の限界・本稿の対象外の詳細は **出典の前提** にまとめています。"
 
 
 def _ux_config() -> dict[str, Any]:
@@ -98,6 +99,20 @@ def trim_duplicate_agent_lead(text: str) -> str:
     return block2.sub(r"\1", text, count=1)
 
 
+def trim_duplicate_scope_line(text: str) -> str:
+    """「ひとことで」内と直後で出典の前提誘導が二重になるのを削る。"""
+    lead = text.split("## 今日の結論")[0]
+    if INTUITION_MARK not in lead:
+        return text
+    hook_region = lead[lead.find(INTUITION_MARK) :]
+    if "出典の前提" not in hook_region:
+        return text
+    if SCOPE_LINE not in lead:
+        return text
+    # 引用内ですでに誘導しているとき、直後の同趣旨1行だけ削除
+    return text.replace(f"\n{SCOPE_LINE}\n", "\n", 1)
+
+
 def compress_lead_disclaimers(text: str) -> str:
     """リード中の長い採用・除外段落を出典の前提へ誘導（重複削減）。"""
     if (
@@ -106,11 +121,13 @@ def compress_lead_disclaimers(text: str) -> str:
         or "## 出典の前提" not in text
     ):
         return text
+    if INTUITION_MARK in text and "出典の前提" in text.split("## 今日の結論")[0]:
+        return text
     pat = re.compile(
         r"^採用したのは .+?本稿では触れません。\n\n",
         re.MULTILINE | re.DOTALL,
     )
-    repl = "採用範囲・検証の限界・本稿の対象外の詳細は **出典の前提** にまとめています。\n\n"
+    repl = f"{SCOPE_LINE}\n\n"
     return pat.sub(repl, text, count=1)
 
 
@@ -143,25 +160,33 @@ def enhance_paid_cta(text: str) -> str:
 
 def apply_micro_glossary(text: str) -> str:
     cfg = _ux_config()
-    entries = cfg.get("micro_glossary") or []
+    entries = [e for e in (cfg.get("micro_glossary") or []) if isinstance(e, dict)]
+    entries.sort(key=lambda e: len(str(e.get("pattern") or "")), reverse=True)
     out = text
     for entry in entries:
-        if not isinstance(entry, dict):
-            continue
         pat_s, rep = entry.get("pattern"), entry.get("replace")
         if not pat_s or not rep:
             continue
-        token = rep.split("（", 1)[0]
-        if token in out and f"{token}（" in out:
+        token = str(rep).split("（", 1)[0]
+        if re.search(re.escape(token) + r"（", out):
             continue
         try:
             pat = re.compile(pat_s)
         except re.error:
             continue
-        out, n = pat.subn(rep, out, count=1)
-        if n:
-            continue
+        out, _ = pat.subn(rep, out, count=1)
     return out
+
+
+def lint_lead_duplicates(text: str) -> list[str]:
+    """冒頭の重複表現（機械検出）。"""
+    issues: list[str] = []
+    if text.count(SCOPE_LINE) > 1:
+        issues.append("LEAD-DUP-SCOPE: 出典の前提への誘導文が2回以上")
+    lead = text.split("## 今日の結論")[0]
+    if lead.count("全部エージェント") >= 2:
+        issues.append("LEAD-DUP-AGENT: 「全部エージェント」の説明が冒頭で重複")
+    return issues
 
 
 def apply_reader_ux(text: str, *, date: str = "") -> tuple[str, dict]:
@@ -172,6 +197,8 @@ def apply_reader_ux(text: str, *, date: str = "") -> tuple[str, dict]:
     body = trim_duplicate_agent_lead(body)
     steps["lead_deduped"] = body != before_trim
     body = compress_lead_disclaimers(body)
+    body = trim_duplicate_scope_line(body)
+    steps["lead_scope_deduped"] = SCOPE_LINE in body
     steps["lead_compressed"] = LEAD_COMPRESS_MARK in body and LEAD_COMPRESS_MARK not in text
     body = apply_micro_glossary(body)
     body = enhance_paid_cta(body)
