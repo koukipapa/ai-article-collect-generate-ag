@@ -87,6 +87,21 @@ def lint_text(text: str, date: str | None = None) -> list[dict]:
     except ImportError:
         pass
     try:
+        from note_post_finish import lint_post_finish
+
+        for msg in lint_post_finish(text):
+            code, _, desc = msg.partition(": ")
+            hits.append(
+                {
+                    "id": code or "POST-FINISH",
+                    "line": 1,
+                    "hint": desc or msg,
+                    "match": msg[:80],
+                }
+            )
+    except ImportError:
+        pass
+    try:
         from note_bench_sync import lint_cross_table_coverage
 
         for msg in lint_cross_table_coverage(text, date):

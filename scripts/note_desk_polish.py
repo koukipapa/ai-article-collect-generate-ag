@@ -29,6 +29,11 @@ except ImportError:
     _sync_bench = None
 
 try:
+    from note_post_finish import apply_post_finish as _apply_post_finish
+except ImportError:
+    _apply_post_finish = None
+
+try:
     from note_content_guard import (
         load_snapshot as _load_note_snapshot,
         patch_required_snippets as _patch_snippets,
@@ -585,6 +590,9 @@ def polish_draft(
     if reader_ux and _apply_reader_ux:
         body, ux_steps = _apply_reader_ux(body, date=date)
         steps["reader_ux"] = ux_steps
+    if _apply_post_finish:
+        body, finish_meta = _apply_post_finish(body)
+        steps["post_finish"] = finish_meta
     if _load_note_snapshot and _regression_warnings and _save_note_snapshot:
         prev = _load_note_snapshot(date)
         if prev:

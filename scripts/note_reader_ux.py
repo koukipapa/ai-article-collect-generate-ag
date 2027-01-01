@@ -174,7 +174,15 @@ def apply_micro_glossary(text: str) -> str:
             pat = re.compile(pat_s)
         except re.error:
             continue
-        out, _ = pat.subn(rep, out, count=1)
+
+        def _repl(m: re.Match[str], _rep: str = str(rep)) -> str:
+            s = m.string
+            end = m.end()
+            if end < len(s) and s[end] == "（":
+                return m.group(0)
+            return _rep
+
+        out, _ = pat.subn(_repl, out, count=1)
     return out
 
 
